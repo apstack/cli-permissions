@@ -61,51 +61,51 @@ entry you cannot re-check is an opinion.
 
 ## Using it
 
-**With [apexe](https://github.com/aiperceivable/apexe)** — install and register
+**With [CallPact](https://github.com/apstack/callpact)** — install and register
 the corpus directly from GitHub:
 
 ```bash
-apexe overlays install https://github.com/aiperceivable/cli-permissions
-apexe scan ls --no-cache
+callpact init --overlays https://github.com/apstack/cli-permissions
+callpact scan ls --no-cache
 ```
 
-The installer reads `manifest.json`, records the resolved commit, and makes the
-overlays available automatically. Pin a branch, tag or commit with `--ref`;
-use `apexe overlays update cli-permissions` to refresh the same reference.
+Initialization reads `manifest.json`, records the resolved commit, and makes the
+overlays available automatically. Pin a branch, tag or commit with `--ref`, and
+refresh the same reference with `callpact init --refresh`.
 For local overlay development, read the current working directory directly:
 
 ```bash
-# From the apexe checkout, with cli-permissions checked out alongside it.
-APEXE_OVERLAY_DIRS=../cli-permissions/overlays apexe scan ls --no-cache
+# From the CallPact checkout, with cli-permissions checked out alongside it.
+CALLPACT_OVERLAY_DIRS=../cli-permissions/overlays callpact scan ls --no-cache
 ```
 
 This includes uncommitted edits without installing a snapshot. The variable
 applies only to this scan; repeat the scan after editing an overlay. Refresh
-enabled shims with `apexe env --reload` if the eligible command set changes.
-`apexe overlays install ../cli-permissions` instead installs a managed snapshot
+enabled shims with `callpact env --reload` if the eligible command set changes.
+`callpact init --overlays ../cli-permissions` instead installs a managed snapshot
 of the local Git repository's committed content.
 
 A checkout may also be configured persistently through `overlay_dirs`:
 
 
 ```yaml
-# ~/.apexe/config.yaml
+# ~/.callpact/config.yaml
 overlay_dirs:
   - /path/to/cli-permissions/overlays
 ```
 
-or `APEXE_OVERLAY_DIRS=/path/to/cli-permissions/overlays`. Configured directories
-outrank managed corpora; your own
-`~/.apexe/overlays/` still outranks both. apexe ships no built-in overlays.
+or `CALLPACT_OVERLAY_DIRS=/path/to/cli-permissions/overlays`. Configured
+directories outrank managed corpora; your own
+`~/.callpact/overlays/` still outranks both. CallPact ships no built-in overlays.
 
-**Without apexe** — the files describe the command, not any one tool. The format
-is defined by [`schemas/tool-overlay.schema.json`](schemas/tool-overlay.schema.json),
-which lives here rather than in apexe: apexe is one consumer of it, not its owner.
-[`tools/derive-permissions.py`](tools/) is a working reference consumer: it
-turns an overlay directory into `.claude/settings.json` or
-`.agents/permissions.json` rules, in a different language from apexe and sharing
-no code with it. See
-[Reading Overlays Without apexe](https://github.com/aiperceivable/apexe/blob/main/docs/overlay-consumers.md)
+**Without CallPact** — the files describe the command, not any one tool. The
+format is defined by [`schemas/tool-overlay.schema.json`](schemas/tool-overlay.schema.json),
+which lives here rather than in CallPact: CallPact is one consumer of it, not its
+owner. [`tools/derive-permissions.py`](tools/) is a working reference consumer:
+it turns an overlay directory into `.claude/settings.json` or
+`.agents/permissions.json` rules, in a different language from CallPact and
+sharing no code with it. See
+[Reading Overlays Without CallPact](https://github.com/apstack/callpact/blob/main/docs/overlay-consumers.md)
 for how to select the overlay that applies, what `mode` and `confidence` oblige
 you to, and the four fields that decide an `argv`.
 
@@ -113,7 +113,7 @@ you to, and the four fields that decide an `argv`.
 
 **22 commands, 44 entries** across their BSD, GNU and Apple variants — the POSIX
 core plus `sed`. See [`overlays/`](overlays/). This repository is the only copy:
-apexe ships no overlays of its own and reads these like any other consumer.
+CallPact ships no overlays of its own and reads these like any other consumer.
 
 The corpus is deliberately narrow. An entry that nobody checked against a
 running binary does not belong here, and checking is the slow part.
@@ -161,7 +161,7 @@ entries currently declare order independence and match macOS only, where those
 capabilities were checked. FreeBSD needs separate native-capability evidence.
 Other entries remain scan-only for native shims. Installing a corpus does not install CLI binaries or grant
 permissions. Native shims additionally require matching authoritative overlays
-with reviewed capabilities. See apexe's [authoring procedure](https://github.com/aiperceivable/apexe/blob/main/docs/overlays.md).
+with reviewed capabilities. See CallPact's [authoring procedure](https://github.com/apstack/callpact/blob/main/docs/overlays.md).
 
 Run regression tests from the repository root:
 
@@ -231,7 +231,7 @@ tag that was rejected before any asset existed, is in
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first, then the
-[authoring and verification procedure](https://github.com/aiperceivable/apexe/blob/main/docs/overlays.md).
+[authoring and verification procedure](https://github.com/apstack/callpact/blob/main/docs/overlays.md).
 The short version: **a `verified` claim needs a command someone else can re-run**,
 and writing an entry from knowledge of a tool — however well you know it — is
 the failure mode the procedure exists to prevent.
