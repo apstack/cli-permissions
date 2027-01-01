@@ -16,6 +16,7 @@ import gzip
 import hashlib
 import io
 import json
+import runpy
 import re
 import sys
 import tarfile
@@ -23,18 +24,20 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+check_contract = runpy.run_path(str(Path(__file__).with_name("overlay_protocol.py")))["check_contract"]
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # Only these paths are published. tests/ and tools/ stay in the repository:
 # consumers do not read them, and every published byte is covered by the digest.
-ARCHIVE_FILES = ("manifest.json", "README.md", "LICENSE", "SCOPE.md")
-ARCHIVE_DIRECTORIES = ("overlays", "schemas")
+ARCHIVE_FILES = ("manifest.json", "README.md", "LICENSE", "SCOPE.md", "PROTOCOL.md")
+ARCHIVE_DIRECTORIES = ("overlays", "schemas", "conformance")
 
 SEMVER = re.compile(
     r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
     r"(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$"
 )
-SUPPORTED_OVERLAY_SCHEMA_VERSIONS = frozenset({"1.0", "1.1"})
+SUPPORTED_OVERLAY_SCHEMA_VERSIONS = frozenset({"1.0", "1.1", "2.0"})
 MAX_ENTRY_BYTES = 8 * 1024 * 1024
 MAX_TOTAL_BYTES = 32 * 1024 * 1024
 
@@ -64,6 +67,63 @@ def read_manifest(root: Path) -> Dict[str, object]:
     return manifest
 
 
+def validate_arguments(scope: dict, version: str, source: str) -> None:
+    """Resolve conditional operands against the same route-local flags as CallPact."""
+    flags = scope.get("flags", [])
+    args = scope.get("positional_args", [])
+    if not all(isinstance(items, list) and all(isinstance(x, dict) for x in items)
+               for items in (flags, args)):
+        raise PackageError(f"{source}: invalid flag or positional argument list")
+    names = {f[key] for f in flags for key in ("long", "short") if isinstance(f.get(key), str)}
+    for flag in flags:
+        if "value_attached" in flag and version != "2.0":
+            raise PackageError(f"{source}: value_attached requires format 2.0")
+        if flag.get("value_attached") and (
+            not flag.get("long") or "short" in flag or flag.get("value_optional")
+            or flag.get("type") == "boolean"
+        ):
+            raise PackageError(f"{source}: value_attached requires a mandatory long option value")
+    for index, arg in enumerate(args):
+        if "omitted_with" not in arg:
+            continue
+        if version != "2.0":
+            raise PackageError(f"{source}: omitted_with requires format 2.0")
+        triggers = arg["omitted_with"]
+        if (not isinstance(triggers, list) or not triggers
+                or not all(isinstance(t, str) and t in names for t in triggers)
+                or len(set(triggers)) != len(triggers)):
+            raise PackageError(f"{source}: omitted_with needs unique declared flag spellings")
+        if (index != 0 or len(args) != 2 or arg.get("required") or arg.get("variadic")
+                or arg.get("opaque_after") or arg.get("tail_parsed")
+                or args[1].get("type") != "path" or not args[1].get("variadic")
+                or args[1].get("tail_parsed") or args[1].get("opaque_after")):
+            raise PackageError(f"{source}: omitted_with needs an optional scalar before variadic paths")
+
+
+def validate_routes(overlay: dict, source: str) -> None:
+    """Check path identity across entries, which JSON Schema cannot express."""
+    if "commands" not in overlay and "global_flags" not in overlay:
+        validate_arguments(overlay, overlay["schema_version"], source)
+        return
+    routes = overlay.get("commands")
+    if overlay["schema_version"] != "2.0" or not isinstance(routes, list) or not routes:
+        raise PackageError(f"{source}: routes require format 2.0 and nonempty commands")
+    if any(key in overlay for key in ("flags", "positional_args", "annotations", "tail_tokens")):
+        raise PackageError(f"{source}: put the root route inside commands")
+    validate_arguments({"flags": overlay.get("global_flags", [])}, "2.0", source)
+    seen = set()
+    for route in routes:
+        path = route.get("path") if isinstance(route, dict) else None
+        if not isinstance(path, list) or any(
+            not isinstance(word, str) or not re.fullmatch(r"\S+", word) for word in path
+        ):
+            raise PackageError(f"{source}: invalid command path")
+        if tuple(path) in seen:
+            raise PackageError(f"{source}: duplicate command path {path}")
+        seen.add(tuple(path))
+        validate_arguments(route, "2.0", f"{source} {path}")
+
+
 def validate_overlays(root: Path, manifest: Dict[str, object]) -> int:
     """Parse every published overlay and reject entries a consumer cannot load."""
     directory = root / str(manifest["overlay_directory"])
@@ -83,6 +143,11 @@ def validate_overlays(root: Path, manifest: Dict[str, object]) -> int:
             raise PackageError(
                 "{}: unsupported overlay format '{}'".format(path.name, schema_version)
             )
+        validate_routes(overlay, path.name)
+        try:
+            check_contract(overlay, publishing=True)
+        except ValueError as error:
+            raise PackageError(f"{path.name}: {error}") from error
         command = overlay.get("command")
         variant = overlay.get("variant")
         if not isinstance(command, str) or not command:

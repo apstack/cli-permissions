@@ -1,0 +1,900 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "2.0",
+  "command": "cargo",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--version"
+      ],
+      "expect": "success",
+      "output_contains": "cargo 1.100."
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "cargo --version; cargo --help; cargo check --help; cargo build --help; cargo test --help; cargo clippy --help; cargo fmt --help; cargo metadata --help; cargo tree --help; cargo run --help; cargo clean --help",
+    "environment": "macOS 15.8.3 (24H241), arm64, cargo SHA-256 63752a1919a3a4793173ec70f8f212621a7ce38ba6a246095984482f4de20f9f",
+    "notes": "Closed permission subset. Only listed routes and spellings were reviewed. cargo clippy --help refers to cargo check --help for common options. Builds and tests can execute build scripts and procedural macros. Dependency resolution may use the network and update local state. fmt may rewrite source files. No test-binary or rustfmt argv passthrough."
+  },
+  "short_flag_bundling": false,
+  "streaming_stdin_safe": false,
+  "cross_flag_ordering": false,
+  "commands": [
+    {
+      "path": [],
+      "flags": [
+        {
+          "short": "-V",
+          "long": "--version",
+          "type": "boolean",
+          "conflicts_with": [
+            "--list"
+          ]
+        },
+        {
+          "long": "--list",
+          "type": "boolean",
+          "conflicts_with": [
+            "-V"
+          ]
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      }
+    },
+    {
+      "path": [
+        "check"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--features",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--all-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-default-features",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--workspace",
+          "type": "boolean"
+        },
+        {
+          "long": "--all-targets",
+          "type": "boolean"
+        },
+        {
+          "long": "--lib",
+          "type": "boolean"
+        },
+        {
+          "long": "--bins",
+          "type": "boolean"
+        },
+        {
+          "long": "--tests",
+          "type": "boolean"
+        },
+        {
+          "short": "-r",
+          "long": "--release",
+          "type": "boolean"
+        },
+        {
+          "short": "-j",
+          "long": "--jobs",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "long": "--target",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--target-dir",
+          "type": "path",
+          "value_name": "path"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "build"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--features",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--all-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-default-features",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--workspace",
+          "type": "boolean"
+        },
+        {
+          "long": "--all-targets",
+          "type": "boolean"
+        },
+        {
+          "long": "--lib",
+          "type": "boolean"
+        },
+        {
+          "long": "--bins",
+          "type": "boolean"
+        },
+        {
+          "long": "--tests",
+          "type": "boolean"
+        },
+        {
+          "short": "-r",
+          "long": "--release",
+          "type": "boolean"
+        },
+        {
+          "short": "-j",
+          "long": "--jobs",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "long": "--target",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--target-dir",
+          "type": "path",
+          "value_name": "path"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "test"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--features",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--all-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-default-features",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--workspace",
+          "type": "boolean"
+        },
+        {
+          "long": "--all-targets",
+          "type": "boolean"
+        },
+        {
+          "long": "--lib",
+          "type": "boolean"
+        },
+        {
+          "long": "--bins",
+          "type": "boolean"
+        },
+        {
+          "long": "--tests",
+          "type": "boolean"
+        },
+        {
+          "short": "-r",
+          "long": "--release",
+          "type": "boolean"
+        },
+        {
+          "short": "-j",
+          "long": "--jobs",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "long": "--target",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--target-dir",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "long": "--no-run",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-fail-fast",
+          "type": "boolean"
+        },
+        {
+          "long": "--test",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "test_filter",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "clippy"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--features",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--all-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-default-features",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--workspace",
+          "type": "boolean"
+        },
+        {
+          "long": "--all-targets",
+          "type": "boolean"
+        },
+        {
+          "long": "--lib",
+          "type": "boolean"
+        },
+        {
+          "long": "--bins",
+          "type": "boolean"
+        },
+        {
+          "long": "--tests",
+          "type": "boolean"
+        },
+        {
+          "short": "-r",
+          "long": "--release",
+          "type": "boolean"
+        },
+        {
+          "short": "-j",
+          "long": "--jobs",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "long": "--target",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--target-dir",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "long": "--no-deps",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "fmt"
+      ],
+      "flags": [
+        {
+          "long": "--all",
+          "type": "boolean",
+          "conflicts_with": [
+            "-p"
+          ]
+        },
+        {
+          "long": "--check",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true,
+          "conflicts_with": [
+            "--all"
+          ]
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "metadata"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--features",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--all-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-default-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-deps",
+          "type": "boolean"
+        },
+        {
+          "long": "--format-version",
+          "type": "integer",
+          "value_name": "number"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "tree"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--features",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--all-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-default-features",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--workspace",
+          "type": "boolean"
+        },
+        {
+          "long": "--depth",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "short": "-d",
+          "long": "--duplicates",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "run"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--features",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--all-features",
+          "type": "boolean"
+        },
+        {
+          "long": "--no-default-features",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--bin",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "--example"
+          ]
+        },
+        {
+          "long": "--example",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "--bin"
+          ]
+        },
+        {
+          "short": "-r",
+          "long": "--release",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "clean"
+      ],
+      "flags": [
+        {
+          "long": "--locked",
+          "type": "boolean"
+        },
+        {
+          "long": "--offline",
+          "type": "boolean"
+        },
+        {
+          "long": "--frozen",
+          "type": "boolean"
+        },
+        {
+          "long": "--manifest-path",
+          "type": "path",
+          "value_name": "path"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "-v"
+          ]
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-p",
+          "long": "--package",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--dry-run",
+          "type": "boolean"
+        },
+        {
+          "long": "--target-dir",
+          "type": "path",
+          "value_name": "path"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    }
+  ],
+  "requires": [
+    "routes"
+  ]
+}

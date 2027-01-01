@@ -37,22 +37,82 @@ def json_schema_test(function):
 
 
 class CorpusTests(unittest.TestCase):
-    def test_loader_accepts_both_supported_overlay_versions(self):
+    def test_loader_accepts_supported_overlay_versions(self):
         with tempfile.TemporaryDirectory() as directory:
-            for version in ("1.0", "1.1"):
-                overlay = {"schema_version": version, "command": "fixture", "variant": "unknown"}
+            for version in ("1.0", "1.1", "2.0"):
+                overlay = {"schema_version": version, "command": "fixture" + version.replace(".", ""), "variant": "unknown"}
                 Path(directory, version + ".json").write_text(json.dumps(overlay), encoding="utf-8")
             overlays, skipped = CONSUMER.load_overlays(Path(directory))
-        self.assertEqual({item["schema_version"] for item in overlays}, {"1.0", "1.1"})
+        self.assertEqual({item["schema_version"] for item in overlays}, {"1.0", "1.1", "2.0"})
         self.assertEqual(skipped, [])
 
     def test_loader_rejects_future_or_missing_overlay_versions(self):
         with tempfile.TemporaryDirectory() as directory:
-            Path(directory, "future.json").write_text('{"schema_version":"2.0"}', encoding="utf-8")
+            Path(directory, "future.json").write_text('{"schema_version":"3.0"}', encoding="utf-8")
             Path(directory, "missing.json").write_text('{}', encoding="utf-8")
             overlays, skipped = CONSUMER.load_overlays(Path(directory))
         self.assertEqual(overlays, [])
         self.assertEqual(len(skipped), 2)
+
+    @json_schema_test
+    def test_schema_separates_flat_and_routed_grammars(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schemas/tool-overlay.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        flat = {"command": "tool", "variant": "unknown", "schema_version": "2.0"}
+        routes = dict(flat, commands=[{"path": []}, {"path": ["pr", "list"], "mode": "merge"}],
+                      global_flags=[{"short": "-C", "type": "path"}])
+        validator.validate(routes)
+        validator.validate(dict(flat, flags=[{"long": "--version"}]))
+        for candidate in [flat, dict(routes, schema_version="1.1"), dict(routes, commands=[]),
+                          dict(routes, annotations={"readonly": True}), dict(flat, global_flags=[]),
+                          dict(routes, commands=[{"path": [" "]}]), dict(routes, commands=[{}]),
+                          dict(routes, commands=[{"path": [], "unknown": True}])]:
+            with self.subTest(candidate=candidate):
+                self.assertFalse(validator.is_valid(candidate))
+
+    @json_schema_test
+    def test_conditional_operands_and_attached_values_require_format_two(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schemas/tool-overlay.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        flag = {"long": "--format", "type": "string", "value_attached": True}
+        doc = {"command": "tool", "variant": "unknown", "schema_version": "2.0", "flags": [flag]}
+        validator.validate(doc)
+        for invalid in [dict(flag, type="boolean"), dict(flag, value_optional=True),
+                        dict(flag, short="-F"), {"short": "-F", "value_attached": True}]:
+            self.assertFalse(validator.is_valid(dict(doc, flags=[invalid])))
+        self.assertFalse(validator.is_valid(dict(doc, schema_version="1.1")))
+        self.assertFalse(validator.is_valid(dict(doc, flags=[{"short": "-e"}], schema_version="1.1",
+                                                 positional_args=[{"name": "pattern", "omitted_with": ["-e"]}])))
+
+    @json_schema_test
+    def test_conditional_operand_layout_is_checked_on_flat_and_nested_routes(self):
+        import jsonschema
+        schema = json.loads((ROOT / "schemas/tool-overlay.schema.json").read_text())
+        validator = jsonschema.Draft202012Validator(schema)
+        base = {"command": "tool", "variant": "unknown", "schema_version": "2.0"}
+        pattern = {"name": "pattern", "omitted_with": ["-e"]}
+        files = {"name": "files", "type": "path", "variadic": True}
+        for routed in (False, True):
+            def document(args):
+                route = {"flags": [{"short": "-e", "type": "string"}], "positional_args": args}
+                return dict(base, commands=[dict(route, path=["list"])]) if routed else dict(base, **route)
+
+            validator.validate(document([pattern, files]))
+            for args in ([pattern], [files, pattern], [pattern, files, files],
+                         [dict(pattern, required=True), files], [dict(pattern, tail_parsed=True), files],
+                         [dict(pattern, omitted_with=[]), files], [dict(pattern, omitted_with=["-e", "-e"]), files],
+                         [pattern, dict(files, type="string")], [pattern, dict(files, opaque_after=True)]):
+                with self.subTest(routed=routed, args=args):
+                    self.assertFalse(validator.is_valid(document(args)))
+
+    def test_routes_never_derive_a_wildcard_allow(self):
+        doc = {"command": "tool", "variant": "unknown", "schema_version": "2.0",
+               "commands": [{"path": ["list"], "annotations": {"readonly": True}}]}
+        self.assertEqual(CONSUMER.derive(doc).tier, "ask")
+        doc["commands"].append({"path": ["delete"], "annotations": {"destructive": True}})
+        self.assertEqual(CONSUMER.derive(doc).tier, "deny")
 
     def test_loader_reports_malformed_json(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -44,6 +44,11 @@ class ArchiveTests(unittest.TestCase):
         top = "{}-{}".format(ASSET, manifest["version"])
         self.assertIn("{}/manifest.json".format(top), names)
         self.assertIn("{}/schemas/corpus-manifest.schema.json".format(top), names)
+        self.assertIn(f"{top}/PROTOCOL.md", names)
+        fixtures = sorted((ROOT / "conformance").glob("*.json"))
+        self.assertTrue(fixtures)
+        for fixture in fixtures:
+            self.assertIn(f"{top}/conformance/{fixture.name}", names)
         published = [name for name in names
                      if name.startswith("{}/overlays/".format(top)) and name.endswith(".json")]
         expected = sorted((ROOT / "overlays").glob("*.json"))
@@ -85,11 +90,46 @@ class ManifestTests(unittest.TestCase):
             overlays = Path(directory, "overlays")
             overlays.mkdir()
             Path(overlays, "future.json").write_text(
-                json.dumps({"schema_version": "2.0", "command": "x", "variant": "gnu"}),
+                json.dumps({"schema_version": "3.0", "command": "x", "variant": "gnu"}),
                 encoding="utf-8",
             )
             with self.assertRaises(PACKAGING.PackageError):
                 PACKAGING.validate_overlays(Path(directory), MANIFEST)
+
+    def test_routes_require_unique_paths_even_when_flags_differ(self):
+        doc = {"schema_version": "2.0", "commands": [{"path": []}, {"path": ["pr", "list"]}]}
+        PACKAGING.validate_routes(doc, "fixture")
+        for route in [{"path": [], "description": "duplicate"}, {"path": ["pr", "list"]},
+                      {"path": ["word pair"]}, {"path": [1]}, {}]:
+            with self.subTest(route=route), self.assertRaises(PACKAGING.PackageError):
+                PACKAGING.validate_routes(dict(doc, commands=doc["commands"] + [route]), "fixture")
+
+    def test_conditional_operand_triggers_must_resolve_locally(self):
+        flags = [{"short": "-e", "long": "--regexp", "type": "string"}]
+        pattern = {"name": "pattern", "omitted_with": ["-e"]}
+        paths = {"name": "paths", "type": "path", "variadic": True}
+        for routed in (False, True):
+            def document(args):
+                route = {"flags": flags, "positional_args": args}
+                if routed:
+                    route = {"commands": [dict(route, path=[])],
+                             "global_flags": [{"short": "-f"}]}
+                return dict(route, schema_version="2.0", command="fixture", variant="unknown")
+
+            PACKAGING.validate_routes(document([pattern, paths]), "fixture")
+            for bad in ([dict(pattern, omitted_with=["--typo"]), paths],
+                        [dict(pattern, omitted_with=["-f"]), paths],
+                        [dict(pattern, required=True), paths], [paths, pattern], [pattern],
+                        [pattern, dict(paths, variadic=False)], [pattern, dict(paths, opaque_after=True)]):
+                with self.subTest(args=bad, routed=routed), self.assertRaises(PACKAGING.PackageError):
+                    PACKAGING.validate_routes(document(bad), "fixture")
+
+    def test_format_two_flags_rejected_before_archiving(self):
+        flag = {"long": "--format", "type": "string", "value_attached": True}
+        for version, entry in [("1.1", flag), ("2.0", dict(flag, type="boolean")),
+                               ("2.0", dict(flag, value_optional=True))]:
+            with self.assertRaises(PACKAGING.PackageError):
+                PACKAGING.validate_routes({"schema_version": version, "flags": [entry]}, "fixture")
 
     def test_duplicate_command_variant_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

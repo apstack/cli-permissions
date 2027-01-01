@@ -10,6 +10,8 @@ permissions:
   contents: read
 
 jobs:
+  compatibility:
+    uses: ./.github/workflows/compatibility.yml
   validate:
     name: Validate corpus
     runs-on: ubuntu-latest

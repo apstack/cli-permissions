@@ -5,8 +5,8 @@ command does — destructive flags, network reach, BSD vs GNU differences — wi
 re-runnable check behind every row, so a policy is written from evidence instead
 of intuition.
 
-> **Status: early.** The corpus covers a POSIX core, not your whole `PATH`. See
-> [Coverage](#coverage) for exactly what is in it today.
+> **Release 1.0.0 · 2027-01-01** covers POSIX utilities and selected developer
+> tools. See [Coverage](#coverage) for the reviewed routes and platform limits.
 
 ## The problem
 
@@ -69,8 +69,12 @@ callpact init --overlays https://github.com/apstack/cli-permissions
 callpact scan ls --no-cache
 ```
 
-Initialization reads `manifest.json`, records the resolved commit, and makes the
-overlays available automatically. Pin a branch, tag or commit with `--ref`, and
+CallPact 0.21.0 and later use the schema2 archive. Older readers using the
+official release alias stay on the frozen v0.2.0 rules. Pin Git installations
+to `--ref v0.2.0` until you upgrade those readers.
+
+Initialization reads `manifest.json` and records the archive digest or Git
+commit. Pin a branch, tag or commit with `--ref`, and
 refresh the same reference with `callpact init --refresh`.
 For local overlay development, read the current working directory directly:
 
@@ -111,12 +115,35 @@ you to, and the four fields that decide an `argv`.
 
 ## Coverage
 
-**22 commands, 44 entries** across their BSD, GNU and Apple variants — the POSIX
-core plus `sed`. See [`overlays/`](overlays/). This repository is the only copy:
-CallPact ships no overlays of its own and reads these like any other consumer.
+The corpus contains 31 commands in 54 entries. See [overlays](overlays/).
+The macOS developer tools use the matching version or help banner. The
+`unknown` variant is CallPact's classification for an unrecognized family,
+not a fallback for every binary. Apple Git and upstream Git have separate
+evidence. The new entries are bounded permissions. On a match, **unlisted
+routes and flags close**, even if a heuristic scan discovered them.
 
-The corpus is deliberately narrow. An entry that nobody checked against a
-running binary does not belong here, and checking is the slow part.
+| Commands | Reviewed boundary |
+|---|---|
+| BSD and GNU grep | Search, streaming input and short bundles. Patterns are text. With `-e` or `-f`, every positional operand is a checked file path. |
+| BSD and GNU sed | Keep whole-call approval. Scripts can write without `-i`. Mixing `-e` and `-f` is order-dependent and refused. |
+| rg and fd | Ripgrep refuses mixed pattern sources (`-e` with `-f`) and mixed type inclusions and exclusions to preserve order. External decompression and detailed listings require approval. Explicit program selectors are refused. Suppress `RIPGREP_CONFIG_PATH` in consumers to prevent implicit options. |
+| git | Status and diff may refresh the index. Both are excluded from readonly rules. Branch admits force deletion and is classified as destructive. Log and show require `--format=value` for custom output. Diff output files and branch changes escalate. Add, commit, restore, fetch and push require approval. |
+| gh, docker and kubectl | Includes PR and issue queries, container and image lists, logs and resource inspection. Remote operations require approval. Put kubectl namespace and context before the subcommand. |
+| cargo and npm | npm ls and list can contact the registry and write logs. Both require approval. Build scripts and lifecycle hooks can run without an explicit execution flag. |
+| curl | Single URL with selected transfer options. Network requests and output files remain behind whole-call approval. |
+
+See [PROTOCOL.md](PROTOCOL.md) for capability requirements and the
+[release matrix](CONTRIBUTING.md#compatibility-matrix) for upgrade order.
+`value_attached` requires a long option value after `=`. An operand with
+`omitted_with` disappears when a listed flag or its alias is supplied. This
+keeps scripts and patterns separate from files, including under `rg --files`.
+The packager checks that every `omitted_with` spelling belongs to the same
+route. JSON Schema checks the operand layout but cannot resolve these names.
+Local CallPact shims inherit stdin regardless of `streaming_stdin_safe`.
+
+Review the route list before refreshing bindings, especially for a command
+already used through a shim. Existing ACL denials and child execution rules
+still apply. These checks do not isolate project hooks or tool configuration.
 
 ## Corpus metadata and format versions
 
@@ -133,8 +160,10 @@ sha256 for a release source.
 Releases are cut by tag; the procedure and the version-increment rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md#releasing). Each release attaches
 `<repo>-v<version>.tar.gz` with a `.sha256` sidecar, plus the stable alias
-`<repo>.tar.gz` so the newest release can be fetched without an API call from
-`/releases/latest/download/`.
+`cli-permissions-schema2.tar.gz` for current official consumers. The original
+`cli-permissions.tar.gz` alias stays pinned to the published v0.2.0 archive
+for legacy clients. Each alias has its own checksum. Custom repositories use
+`<repo>.tar.gz` for the current archive.
 
 The asset name is the repository name, because that is what a consumer resolves
 from a repository URL. A fork that keeps this workflow publishes
@@ -148,20 +177,21 @@ Build the same archive locally with `tools/package.sh` (or
 Verify before unpacking:
 
 ```sh
-shasum -a 256 -c cli-permissions-v0.2.0.tar.gz.sha256
+shasum -a 256 -c cli-permissions-v1.0.0.tar.gz.sha256
 ```
 
-The archive contains `manifest.json`, `overlays/`, `schemas/` and the repository
+The archive contains `manifest.json`, `overlays/`, `schemas/`, `conformance/` and the repository
 documents. It is data, not a grant: installing it neither installs CLI binaries
 nor widens access by itself.
 
-Overlay formats 1.0 and 1.1 are supported by the reference consumer. Format
-1.1 adds explicit native-shim capabilities. Only the reviewed BSD cat/head/ls
-entries currently declare order independence and match macOS only, where those
-capabilities were checked. FreeBSD needs separate native-capability evidence.
-Other entries remain scan-only for native shims. Installing a corpus does not install CLI binaries or grant
-permissions. Native shims additionally require matching authoritative overlays
-with reviewed capabilities. See CallPact's [authoring procedure](https://github.com/apstack/callpact/blob/main/docs/overlays.md).
+The schema, packager and reference consumer accept overlay formats 1.0,
+1.1 and 2.0. Format 1.1 adds native capabilities. Format 2.0 supports either
+flat declarations or a nonempty `commands` array with unique paths. Use
+`path: []` for the executable itself and `global_flags` for inherited options.
+Annotations belong to the individual routes. See the
+[authoring procedure](https://github.com/apstack/callpact/blob/main/docs/overlays.md).
+The reference exporter cannot express path restrictions with a command-wide
+wildcard, so routed tools export as ask or deny.
 
 Run regression tests from the repository root:
 
@@ -182,9 +212,10 @@ are skipped on other hosts. They check bounded fixtures, not every invocation.
 | --- | --- |
 | `overlays/` | one reviewed JSON file per `(command, variant)` |
 | `schemas/` | manifest and overlay JSON Schemas, the contract a consumer reads |
-| `tools/` | `derive-permissions.py` (reference consumer), `package-corpus.py` and `package.sh`, `tag-release.sh` |
+| `PROTOCOL.md` and `conformance/` | protocol semantics and portable test vectors |
+| `tools/` | policy export, package validation, compatibility checks and release scripts |
 | `tests/` | regression tests, including schema validation of every document |
-| `.github/workflows/` | `ci.yml` on every push, `release.yml` on `v*` tags |
+| `.github/workflows/` | `ci.yml` on every push, `release.yml` on `v*` tags and shared reader checks in `compatibility.yml` |
 
 ### Local checks
 
@@ -216,7 +247,7 @@ The tag is derived from `manifest.json`, never typed. Before creating it, the
 script checks the working tree, `origin/main`, the changelog section, monotonic
 version order, a free tag name and a reproducible build. `release.yml` then
 re-checks the same facts, runs the tests, builds `<repo>-v<version>.tar.gz`,
-attaches it with its `.sha256` plus the stable alias `<repo>.tar.gz`, and
+attaches it with its `.sha256` and the documented aliases, and
 composes notes from the overlay diff and the changelog section.
 
 `workflow_dispatch` accepts an existing tag only, for republishing a release

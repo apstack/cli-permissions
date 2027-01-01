@@ -1,0 +1,19 @@
+{
+  "overlay": {
+    "schema_version": "2.0", "requires": ["conditional-operands"],
+    "metadata": {"x-example": {"readonly": false}},
+    "command": "search", "variant": "unknown", "mode": "authoritative",
+    "flags": [{"long": "--regexp", "short": "-e", "type": "string"}],
+    "positional_args": [
+      {"name": "pattern", "omitted_with": ["-e"]},
+      {"name": "files", "type": "path", "variadic": true}
+    ],
+    "annotations": {"readonly": true, "requires_approval": false}
+  },
+  "cases": [
+    {"argv": ["error", "app.log"], "input": {"pattern": "error", "files": ["app.log"]}, "write": false, "approval": false},
+    {"argv": ["-e", "error", "app.log"], "input": {"regexp": "error", "files": ["app.log"]}, "write": false, "approval": false},
+    {"argv": ["--regexp=error", "a", "b"], "input": {"regexp": "error", "files": ["a", "b"]}, "write": false, "approval": false},
+    {"argv": ["--unknown"], "reject": true}
+  ]
+}

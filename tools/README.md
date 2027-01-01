@@ -60,10 +60,22 @@ and on whether `-i` takes a mandatory argument, and both collapse into one rule.
 The exporter emits the stricter of the two and says so on stderr rather than
 silently picking one.
 
-The reference consumer accepts overlay formats 1.0 and 1.1. Native-shim
+The reference consumer accepts overlay formats 1.0, 1.1 and 2.0. A wildcard cannot express
+a route boundary, so routed tools export as ask or deny. Native-shim
 capabilities are retained as data and do not alter its permission derivation.
 Run regression tests from the repository root with:
 
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Release checks
+
+The reference consumer and packager use `overlay_protocol.py` and the local
+schema to check execution fields. Use the tools from the checkout together.
+Reports identify skipped documents. Machine policy exports fail if a document
+was skipped, so a wildcard cannot include an unsupported variant.
+
+Use `release-assets.py` to prepare checksummed aliases and `check-consumer.py`
+to exercise installation and recovery in a temporary home. See the
+[compatibility matrix](../CONTRIBUTING.md#compatibility-matrix).

@@ -1,0 +1,12 @@
+{
+  "overlay": {
+    "schema_version": "2.0", "requires": ["independent-writes"],
+    "command": "compare", "variant": "unknown", "mode": "authoritative",
+    "flags": [{"long": "--output", "type": "path"}],
+    "annotations": {"readonly": false, "write_policy": "always", "requires_approval": true, "approval_flags": ["output"]}
+  },
+  "cases": [
+    {"argv": [], "input": {}, "write": true, "approval": false},
+    {"argv": ["--output", "report"], "input": {"output": "report"}, "write": true, "approval": true}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "overlay": {
+    "schema_version": "2.0", "requires": [],
+    "command": "safe", "variant": "unknown", "mode": "authoritative",
+    "metadata": {"x-future": {"approval_flags": ["verbose"]}},
+    "flags": [{"long": "--verbose", "type": "boolean"}],
+    "annotations": {"readonly": true, "requires_approval": false}
+  },
+  "cases": [
+    {"argv": ["--verbose"], "input": {"verbose": true}, "write": false, "approval": false}
+  ]
+}

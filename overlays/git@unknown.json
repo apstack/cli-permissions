@@ -1,0 +1,960 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "2.0",
+  "command": "git",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--version"
+      ],
+      "expect": "success",
+      "output_contains": "git version 2.56."
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "git version 2.56.1",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "git --version; git --help; git status -h; git diff -h; man -P cat git-diff | col -b; git log -h; man -P cat git-log | col -b; git show -h; man -P cat git-show | col -b; git rev-parse -h; man -P cat git-rev-parse | col -b; git ls-files -h; git branch -h; git grep -h; git add -h; git commit -h; git restore -h; git fetch -h; git push -h",
+    "environment": "macOS 15.8.3 (24H241), arm64, git SHA-256 d9e6b9b0cb79e3de9d0918377c51e850e83dec1eff4e4eb3a465a01743a2debc",
+    "notes": "Closed permission subset. Only listed routes and spellings were reviewed. Checked git status -sb and -bs, git diff --cached --stat and --stat --cached inside a temporary git init repository. git diff --check --name-only failed. -h writes usage and can exit 129. The listed Git manual pages supply revision and formatting options omitted from short help. A branch name may create a branch, and diff --output writes even though standard output is normally read-only. Exclude -C to keep relative path checks rooted at the working directory. Repository configuration and hooks are trusted local inputs. In a fresh repository, git add a followed by touch -t 202001010100 a and git status -sb changed the checksum of .git/index. Status can refresh index metadata. Both log and show accepted --format=%s -1 and rejected bare --format and separate --format %s. After git add sample and touch -t 202001010100 sample in a temporary repository, plain git diff changed the index checksum even without --output. The same probe with -c diff.autoRefreshIndex=false left it unchanged. The index and branch refs are implicit paths. The branch route includes -D (force deletion), so the route is destructive even though approval triggers remain argument-specific. Git 2.56.1 accepted rev-parse --short --verify HEAD and --abbrev-ref --verify HEAD, preserving the results when --verify came first. Swapping --numstat and --stat on diff left the combined output byte-identical."
+  },
+  "short_flag_bundling": true,
+  "streaming_stdin_safe": false,
+  "cross_flag_ordering": false,
+  "commands": [
+    {
+      "path": [],
+      "flags": [
+        {
+          "short": "-v",
+          "long": "--version",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "description": "Report the Git version or display usage."
+    },
+    {
+      "path": [
+        "status"
+      ],
+      "flags": [
+        {
+          "short": "-s",
+          "long": "--short",
+          "type": "boolean",
+          "conflicts_with": [
+            "--long",
+            "--porcelain"
+          ]
+        },
+        {
+          "short": "-b",
+          "long": "--branch",
+          "type": "boolean"
+        },
+        {
+          "long": "--porcelain",
+          "type": "string",
+          "value_name": "value",
+          "value_optional": true,
+          "conflicts_with": [
+            "-s",
+            "--long"
+          ]
+        },
+        {
+          "short": "-z",
+          "long": "--null",
+          "type": "boolean",
+          "conflicts_with": [
+            "--long"
+          ]
+        },
+        {
+          "long": "--show-stash",
+          "type": "boolean"
+        },
+        {
+          "long": "--ignored",
+          "type": "string",
+          "value_name": "value",
+          "value_optional": true
+        },
+        {
+          "short": "-u",
+          "long": "--untracked-files",
+          "type": "string",
+          "value_name": "value",
+          "value_optional": true
+        },
+        {
+          "long": "--long",
+          "type": "boolean",
+          "conflicts_with": [
+            "-s",
+            "--porcelain",
+            "-z"
+          ]
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "diff"
+      ],
+      "flags": [
+        {
+          "long": "--cached",
+          "type": "boolean",
+          "conflicts_with": [
+            "--staged"
+          ]
+        },
+        {
+          "long": "--staged",
+          "type": "boolean",
+          "conflicts_with": [
+            "--cached"
+          ]
+        },
+        {
+          "long": "--stat",
+          "type": "boolean",
+          "conflicts_with": [
+            "--shortstat"
+          ]
+        },
+        {
+          "long": "--shortstat",
+          "type": "boolean",
+          "conflicts_with": [
+            "--stat",
+            "--numstat"
+          ]
+        },
+        {
+          "long": "--numstat",
+          "type": "boolean",
+          "conflicts_with": [
+            "--shortstat"
+          ]
+        },
+        {
+          "long": "--name-only",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-status",
+            "--check",
+            "-s",
+            "--quiet"
+          ]
+        },
+        {
+          "long": "--name-status",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-only",
+            "--check",
+            "-s",
+            "--quiet"
+          ]
+        },
+        {
+          "long": "--check",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-only",
+            "--name-status",
+            "-s",
+            "--quiet",
+            "--exit-code"
+          ]
+        },
+        {
+          "long": "--exit-code",
+          "type": "boolean",
+          "conflicts_with": [
+            "--check"
+          ]
+        },
+        {
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-only",
+            "--name-status",
+            "--check",
+            "-s",
+            "-p"
+          ]
+        },
+        {
+          "short": "-p",
+          "long": "--patch",
+          "type": "boolean",
+          "conflicts_with": [
+            "-s",
+            "--quiet"
+          ]
+        },
+        {
+          "short": "-s",
+          "long": "--no-patch",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-only",
+            "--name-status",
+            "--check",
+            "--quiet",
+            "-p"
+          ]
+        },
+        {
+          "long": "--output",
+          "type": "path",
+          "value_name": "path"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": false,
+        "approval_flags": [
+          "output"
+        ],
+        "computes_paths": true,
+        "write_policy": "always"
+      },
+      "positional_args": [
+        {
+          "name": "path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "log"
+      ],
+      "flags": [
+        {
+          "long": "--oneline",
+          "type": "boolean",
+          "conflicts_with": [
+            "--format"
+          ]
+        },
+        {
+          "short": "-n",
+          "long": "--max-count",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "long": "--graph",
+          "type": "boolean"
+        },
+        {
+          "long": "--all",
+          "type": "boolean"
+        },
+        {
+          "long": "--stat",
+          "type": "boolean"
+        },
+        {
+          "long": "--name-only",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-status"
+          ]
+        },
+        {
+          "long": "--name-status",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-only"
+          ]
+        },
+        {
+          "long": "--format",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "--oneline"
+          ],
+          "value_attached": true
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "positional_args": [
+        {
+          "name": "revision_or_path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "show"
+      ],
+      "flags": [
+        {
+          "long": "--oneline",
+          "type": "boolean",
+          "conflicts_with": [
+            "--format"
+          ]
+        },
+        {
+          "long": "--stat",
+          "type": "boolean"
+        },
+        {
+          "long": "--name-only",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-status"
+          ]
+        },
+        {
+          "long": "--name-status",
+          "type": "boolean",
+          "conflicts_with": [
+            "--name-only"
+          ]
+        },
+        {
+          "long": "--format",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "--oneline"
+          ],
+          "value_attached": true
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "positional_args": [
+        {
+          "name": "object_or_path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "rev-parse"
+      ],
+      "flags": [
+        {
+          "long": "--show-toplevel",
+          "type": "boolean",
+          "conflicts_with": [
+            "--is-inside-work-tree",
+            "--abbrev-ref",
+            "--verify",
+            "--short"
+          ]
+        },
+        {
+          "long": "--is-inside-work-tree",
+          "type": "boolean",
+          "conflicts_with": [
+            "--show-toplevel",
+            "--abbrev-ref",
+            "--verify",
+            "--short"
+          ]
+        },
+        {
+          "long": "--abbrev-ref",
+          "type": "boolean",
+          "conflicts_with": [
+            "--show-toplevel",
+            "--is-inside-work-tree",
+            "--short"
+          ]
+        },
+        {
+          "long": "--verify",
+          "type": "boolean",
+          "conflicts_with": [
+            "--show-toplevel",
+            "--is-inside-work-tree"
+          ]
+        },
+        {
+          "long": "--short",
+          "type": "boolean",
+          "conflicts_with": [
+            "--show-toplevel",
+            "--is-inside-work-tree",
+            "--abbrev-ref"
+          ]
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "positional_args": [
+        {
+          "name": "revision",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "ls-files"
+      ],
+      "flags": [
+        {
+          "short": "-z",
+          "type": "boolean"
+        },
+        {
+          "short": "-c",
+          "long": "--cached",
+          "type": "boolean"
+        },
+        {
+          "short": "-d",
+          "long": "--deleted",
+          "type": "boolean"
+        },
+        {
+          "short": "-m",
+          "long": "--modified",
+          "type": "boolean"
+        },
+        {
+          "short": "-o",
+          "long": "--others",
+          "type": "boolean"
+        },
+        {
+          "short": "-i",
+          "long": "--ignored",
+          "type": "boolean"
+        },
+        {
+          "short": "-s",
+          "long": "--stage",
+          "type": "boolean"
+        },
+        {
+          "long": "--exclude-standard",
+          "type": "boolean"
+        },
+        {
+          "long": "--full-name",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "positional_args": [
+        {
+          "name": "path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "branch"
+      ],
+      "flags": [
+        {
+          "short": "-a",
+          "long": "--all",
+          "type": "boolean",
+          "conflicts_with": [
+            "-r"
+          ]
+        },
+        {
+          "short": "-r",
+          "long": "--remotes",
+          "type": "boolean",
+          "conflicts_with": [
+            "-a"
+          ]
+        },
+        {
+          "short": "-l",
+          "long": "--list",
+          "type": "boolean",
+          "conflicts_with": [
+            "--show-current",
+            "-d",
+            "-D"
+          ]
+        },
+        {
+          "long": "--show-current",
+          "type": "boolean",
+          "conflicts_with": [
+            "-l",
+            "-d",
+            "-D"
+          ]
+        },
+        {
+          "short": "-d",
+          "long": "--delete",
+          "type": "boolean",
+          "conflicts_with": [
+            "-l",
+            "--show-current",
+            "-D"
+          ]
+        },
+        {
+          "short": "-D",
+          "type": "boolean",
+          "conflicts_with": [
+            "-l",
+            "--show-current",
+            "-d"
+          ]
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": false,
+        "approval_flags": [
+          "branch",
+          "delete",
+          "D"
+        ],
+        "computes_paths": true,
+        "write_policy": "always"
+      },
+      "positional_args": [
+        {
+          "name": "branch",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "grep"
+      ],
+      "flags": [
+        {
+          "short": "-i",
+          "long": "--ignore-case",
+          "type": "boolean"
+        },
+        {
+          "short": "-n",
+          "long": "--line-number",
+          "type": "boolean"
+        },
+        {
+          "short": "-F",
+          "long": "--fixed-strings",
+          "type": "boolean",
+          "conflicts_with": [
+            "-E"
+          ]
+        },
+        {
+          "short": "-E",
+          "long": "--extended-regexp",
+          "type": "boolean",
+          "conflicts_with": [
+            "-F"
+          ]
+        },
+        {
+          "short": "-l",
+          "long": "--files-with-matches",
+          "type": "boolean",
+          "conflicts_with": [
+            "-c"
+          ]
+        },
+        {
+          "short": "-c",
+          "long": "--count",
+          "type": "boolean",
+          "conflicts_with": [
+            "-l"
+          ]
+        },
+        {
+          "long": "--cached",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "positional_args": [
+        {
+          "name": "pattern",
+          "type": "string",
+          "variadic": false,
+          "required": true
+        },
+        {
+          "name": "path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "add"
+      ],
+      "flags": [
+        {
+          "short": "-A",
+          "long": "--all",
+          "type": "boolean",
+          "conflicts_with": [
+            "-u"
+          ]
+        },
+        {
+          "short": "-u",
+          "long": "--update",
+          "type": "boolean",
+          "conflicts_with": [
+            "-A"
+          ]
+        },
+        {
+          "short": "-n",
+          "long": "--dry-run",
+          "type": "boolean"
+        },
+        {
+          "short": "-f",
+          "long": "--force",
+          "type": "boolean"
+        },
+        {
+          "short": "-v",
+          "long": "--verbose",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": false,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "commit"
+      ],
+      "flags": [
+        {
+          "short": "-m",
+          "long": "--message",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "short": "-a",
+          "long": "--all",
+          "type": "boolean"
+        },
+        {
+          "long": "--amend",
+          "type": "boolean"
+        },
+        {
+          "short": "-s",
+          "long": "--signoff",
+          "type": "boolean"
+        },
+        {
+          "long": "--dry-run",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "path",
+          "type": "path",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "restore"
+      ],
+      "flags": [
+        {
+          "short": "-s",
+          "long": "--source",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-S",
+          "long": "--staged",
+          "type": "boolean"
+        },
+        {
+          "short": "-W",
+          "long": "--worktree",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "path",
+          "type": "path",
+          "variadic": true,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "fetch"
+      ],
+      "flags": [
+        {
+          "long": "--all",
+          "type": "boolean"
+        },
+        {
+          "short": "-p",
+          "long": "--prune",
+          "type": "boolean"
+        },
+        {
+          "short": "-t",
+          "long": "--tags",
+          "type": "boolean",
+          "conflicts_with": [
+            "-n"
+          ]
+        },
+        {
+          "short": "-n",
+          "long": "--no-tags",
+          "type": "boolean",
+          "conflicts_with": [
+            "-t"
+          ]
+        },
+        {
+          "long": "--dry-run",
+          "type": "boolean"
+        },
+        {
+          "long": "--depth",
+          "type": "integer",
+          "value_name": "number"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "remote_and_refspec",
+          "type": "string",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "push"
+      ],
+      "flags": [
+        {
+          "short": "-u",
+          "long": "--set-upstream",
+          "type": "boolean"
+        },
+        {
+          "short": "-n",
+          "long": "--dry-run",
+          "type": "boolean"
+        },
+        {
+          "short": "-f",
+          "long": "--force",
+          "type": "boolean",
+          "conflicts_with": [
+            "--force-with-lease"
+          ]
+        },
+        {
+          "long": "--force-with-lease",
+          "type": "boolean",
+          "conflicts_with": [
+            "-f"
+          ]
+        },
+        {
+          "long": "--tags",
+          "type": "boolean",
+          "conflicts_with": [
+            "-d"
+          ]
+        },
+        {
+          "short": "-d",
+          "long": "--delete",
+          "type": "boolean",
+          "conflicts_with": [
+            "--tags"
+          ]
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "remote_and_refspec",
+          "type": "string",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    }
+  ],
+  "global_flags": [
+    {
+      "short": "-P",
+      "long": "--no-pager",
+      "type": "boolean"
+    }
+  ],
+  "requires": [
+    "attached-values",
+    "global-flags",
+    "independent-writes",
+    "routes"
+  ]
+}

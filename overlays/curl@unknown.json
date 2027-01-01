@@ -1,0 +1,128 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "1.1",
+  "command": "curl",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--version"
+      ],
+      "expect": "success",
+      "output_contains": "curl 8.7.1 "
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "curl 8.7.1 (x86_64-apple-darwin24.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.64.0",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "curl --version && curl --help all",
+    "environment": "macOS 15.8.3 (24H241), arm64, curl SHA-256 a64365b51f90040aad9a14cee6234ad118a2bc4221f5144d344619d694df300b",
+    "notes": "One URL per transfer. The URL, default curl configuration and method can select external or local resources. Always require approval, including GET. -o and -D name explicit local targets. Exclude --next, --config, remote-name, write-out and implicit @file data options. No external requests were made. Output options can truncate existing files."
+  },
+  "short_flag_bundling": true,
+  "streaming_stdin_safe": false,
+  "cross_flag_ordering": false,
+  "flags": [
+    {
+      "short": "-s",
+      "long": "--silent",
+      "type": "boolean"
+    },
+    {
+      "short": "-S",
+      "long": "--show-error",
+      "type": "boolean"
+    },
+    {
+      "short": "-f",
+      "long": "--fail",
+      "type": "boolean"
+    },
+    {
+      "short": "-L",
+      "long": "--location",
+      "type": "boolean"
+    },
+    {
+      "short": "-I",
+      "long": "--head",
+      "type": "boolean",
+      "conflicts_with": [
+        "-X",
+        "-i"
+      ]
+    },
+    {
+      "short": "-i",
+      "long": "--include",
+      "type": "boolean",
+      "conflicts_with": [
+        "-I"
+      ]
+    },
+    {
+      "long": "--compressed",
+      "type": "boolean"
+    },
+    {
+      "short": "-m",
+      "long": "--max-time",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "long": "--connect-timeout",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-X",
+      "long": "--request",
+      "type": "string",
+      "value_name": "value",
+      "conflicts_with": [
+        "-I"
+      ]
+    },
+    {
+      "short": "-o",
+      "long": "--output",
+      "type": "path",
+      "value_name": "path"
+    },
+    {
+      "short": "-D",
+      "long": "--dump-header",
+      "type": "path",
+      "value_name": "path"
+    },
+    {
+      "short": "-V",
+      "long": "--version",
+      "type": "boolean"
+    }
+  ],
+  "positional_args": [
+    {
+      "name": "url",
+      "type": "url",
+      "variadic": false,
+      "required": false
+    }
+  ],
+  "annotations": {
+    "readonly": false,
+    "destructive": true,
+    "idempotent": false,
+    "requires_approval": true,
+    "open_world": true,
+    "computes_paths": true
+  }
+}

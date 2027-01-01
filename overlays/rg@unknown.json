@@ -1,0 +1,532 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "2.0",
+  "command": "rg",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--version"
+      ],
+      "expect": "success",
+      "output_contains": "ripgrep 16."
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "ripgrep 16.0.0 (rev 669cb4c755)",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "rg --version && rg --help",
+    "environment": "macOS 15.8.3 (24H241), arm64, rg SHA-256 027fc00c87e24e3182523b321ce8a236939192c5b78426264cd2350c88cc6f62",
+    "notes": "Bounded search grammar. The reviewed list deliberately excludes other options. rg -in -- hi a matched Hi and hi in a two-line file and echo Hi | rg -ni hi printed 1:Hi. rg --pre /bin/cat hi a passed file contents through cat. --pre and --hostname-bin select programs and are refused. -z may invoke external decompressors. Local execution must suppress RIPGREP_CONFIG_PATH because it can inject --pre. With --files, -e or -f, omit the positional pattern and check every operand as a path. Both orders of --ignore-case and --case-sensitive select different results on mixed-case fixtures. Treat them as mutually exclusive. With sample.txt and sample.rs containing sample, rg -T txt -t rust -T rust sample . returned no matches. Grouping both exclusions before the inclusion returned sample.rs. Refuse mixtures of --type and --type-not because grouping repeatable options changes their order. The --column help implies -n. Both rg -n --column b sample.txt and the reverse flag order printed 2:1:bb. On ripgrep 16.0.0 with ab in patterns and abc in sample, rg -o -e z -f patterns -e abc sample printed ab. Moving -f patterns after both -e options printed abc. Refuse mixed pattern sources because grouping by option loses their order."
+  },
+  "short_flag_bundling": true,
+  "streaming_stdin_safe": true,
+  "cross_flag_ordering": false,
+  "flags": [
+    {
+      "short": "-e",
+      "long": "--regexp",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true,
+      "conflicts_with": [
+        "-f"
+      ]
+    },
+    {
+      "short": "-f",
+      "long": "--file",
+      "type": "path",
+      "value_name": "path",
+      "repeatable": true,
+      "conflicts_with": [
+        "-e"
+      ]
+    },
+    {
+      "long": "--pre",
+      "type": "string",
+      "value_name": "value",
+      "risk": "executes",
+      "conflicts_with": [
+        "-z"
+      ]
+    },
+    {
+      "long": "--hostname-bin",
+      "type": "string",
+      "value_name": "value",
+      "risk": "executes"
+    },
+    {
+      "short": "-z",
+      "long": "--search-zip",
+      "type": "boolean",
+      "conflicts_with": [
+        "--pre"
+      ]
+    },
+    {
+      "short": "-s",
+      "long": "--case-sensitive",
+      "type": "boolean",
+      "conflicts_with": [
+        "-i",
+        "-S"
+      ]
+    },
+    {
+      "short": "-F",
+      "long": "--fixed-strings",
+      "type": "boolean",
+      "conflicts_with": [
+        "-P"
+      ]
+    },
+    {
+      "short": "-i",
+      "long": "--ignore-case",
+      "type": "boolean",
+      "conflicts_with": [
+        "-s",
+        "-S"
+      ]
+    },
+    {
+      "short": "-v",
+      "long": "--invert-match",
+      "type": "boolean"
+    },
+    {
+      "short": "-x",
+      "long": "--line-regexp",
+      "type": "boolean",
+      "conflicts_with": [
+        "-w"
+      ]
+    },
+    {
+      "short": "-m",
+      "long": "--max-count",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-U",
+      "long": "--multiline",
+      "type": "boolean"
+    },
+    {
+      "long": "--multiline-dotall",
+      "type": "boolean"
+    },
+    {
+      "short": "-P",
+      "long": "--pcre2",
+      "type": "boolean",
+      "conflicts_with": [
+        "-F"
+      ]
+    },
+    {
+      "short": "-S",
+      "long": "--smart-case",
+      "type": "boolean",
+      "conflicts_with": [
+        "-s",
+        "-i"
+      ]
+    },
+    {
+      "short": "-a",
+      "long": "--text",
+      "type": "boolean"
+    },
+    {
+      "short": "-j",
+      "long": "--threads",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-w",
+      "long": "--word-regexp",
+      "type": "boolean",
+      "conflicts_with": [
+        "-x"
+      ]
+    },
+    {
+      "short": "-L",
+      "long": "--follow",
+      "type": "boolean"
+    },
+    {
+      "short": "-g",
+      "long": "--glob",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true,
+      "conflicts_with": [
+        "--iglob"
+      ]
+    },
+    {
+      "long": "--hidden",
+      "type": "boolean"
+    },
+    {
+      "long": "--iglob",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true,
+      "conflicts_with": [
+        "-g"
+      ]
+    },
+    {
+      "long": "--ignore-file",
+      "type": "path",
+      "value_name": "path",
+      "repeatable": true
+    },
+    {
+      "short": "-d",
+      "long": "--max-depth",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "long": "--max-filesize",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "long": "--no-ignore",
+      "type": "boolean"
+    },
+    {
+      "long": "--no-ignore-vcs",
+      "type": "boolean"
+    },
+    {
+      "long": "--one-file-system",
+      "type": "boolean"
+    },
+    {
+      "short": "-t",
+      "long": "--type",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true,
+      "conflicts_with": [
+        "-T"
+      ]
+    },
+    {
+      "short": "-T",
+      "long": "--type-not",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true,
+      "conflicts_with": [
+        "-t"
+      ]
+    },
+    {
+      "short": "-u",
+      "long": "--unrestricted",
+      "type": "boolean"
+    },
+    {
+      "short": "-A",
+      "long": "--after-context",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-B",
+      "long": "--before-context",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-C",
+      "long": "--context",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-b",
+      "long": "--byte-offset",
+      "type": "boolean"
+    },
+    {
+      "long": "--color",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "long": "--column",
+      "type": "boolean",
+      "conflicts_with": [
+        "-N"
+      ]
+    },
+    {
+      "long": "--heading",
+      "type": "boolean"
+    },
+    {
+      "short": "-n",
+      "long": "--line-number",
+      "type": "boolean",
+      "conflicts_with": [
+        "-N"
+      ]
+    },
+    {
+      "short": "-N",
+      "long": "--no-line-number",
+      "type": "boolean",
+      "conflicts_with": [
+        "-n",
+        "--column",
+        "--vimgrep"
+      ]
+    },
+    {
+      "short": "-M",
+      "long": "--max-columns",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-0",
+      "long": "--null",
+      "type": "boolean"
+    },
+    {
+      "short": "-o",
+      "long": "--only-matching",
+      "type": "boolean"
+    },
+    {
+      "short": "-q",
+      "long": "--quiet",
+      "type": "boolean",
+      "conflicts_with": [
+        "--json"
+      ]
+    },
+    {
+      "short": "-r",
+      "long": "--replace",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "long": "--sort",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "long": "--trim",
+      "type": "boolean"
+    },
+    {
+      "long": "--vimgrep",
+      "type": "boolean",
+      "conflicts_with": [
+        "--files",
+        "--type-list",
+        "-l",
+        "--files-without-match",
+        "-c",
+        "--count-matches",
+        "--json",
+        "-N"
+      ]
+    },
+    {
+      "short": "-H",
+      "long": "--with-filename",
+      "type": "boolean",
+      "conflicts_with": [
+        "-I"
+      ]
+    },
+    {
+      "short": "-I",
+      "long": "--no-filename",
+      "type": "boolean",
+      "conflicts_with": [
+        "-H"
+      ]
+    },
+    {
+      "short": "-c",
+      "long": "--count",
+      "type": "boolean",
+      "conflicts_with": [
+        "--files",
+        "--type-list",
+        "-l",
+        "--files-without-match",
+        "--count-matches",
+        "--json",
+        "--vimgrep"
+      ]
+    },
+    {
+      "long": "--count-matches",
+      "type": "boolean",
+      "conflicts_with": [
+        "--files",
+        "--type-list",
+        "-l",
+        "--files-without-match",
+        "-c",
+        "--json",
+        "--vimgrep"
+      ]
+    },
+    {
+      "short": "-l",
+      "long": "--files-with-matches",
+      "type": "boolean",
+      "conflicts_with": [
+        "--files",
+        "--type-list",
+        "--files-without-match",
+        "-c",
+        "--count-matches",
+        "--json",
+        "--vimgrep"
+      ]
+    },
+    {
+      "long": "--files-without-match",
+      "type": "boolean",
+      "conflicts_with": [
+        "--files",
+        "--type-list",
+        "-l",
+        "-c",
+        "--count-matches",
+        "--json",
+        "--vimgrep"
+      ]
+    },
+    {
+      "long": "--json",
+      "type": "boolean",
+      "conflicts_with": [
+        "--files",
+        "--type-list",
+        "-l",
+        "--files-without-match",
+        "-c",
+        "--count-matches",
+        "--vimgrep",
+        "-q"
+      ]
+    },
+    {
+      "long": "--no-messages",
+      "type": "boolean"
+    },
+    {
+      "long": "--stats",
+      "type": "boolean"
+    },
+    {
+      "long": "--files",
+      "type": "boolean",
+      "conflicts_with": [
+        "--type-list",
+        "-l",
+        "--files-without-match",
+        "-c",
+        "--count-matches",
+        "--json",
+        "--vimgrep"
+      ]
+    },
+    {
+      "long": "--no-config",
+      "type": "boolean"
+    },
+    {
+      "long": "--type-list",
+      "type": "boolean",
+      "conflicts_with": [
+        "--files",
+        "-l",
+        "--files-without-match",
+        "-c",
+        "--count-matches",
+        "--json",
+        "--vimgrep"
+      ]
+    },
+    {
+      "short": "-V",
+      "long": "--version",
+      "type": "boolean",
+      "conflicts_with": [
+        "--help"
+      ]
+    },
+    {
+      "short": "-h",
+      "long": "--help",
+      "type": "boolean",
+      "conflicts_with": [
+        "--version"
+      ]
+    }
+  ],
+  "annotations": {
+    "readonly": true,
+    "destructive": false,
+    "idempotent": false,
+    "requires_approval": true,
+    "open_world": false,
+    "approval_flags": [
+      "pre",
+      "hostname_bin",
+      "search_zip"
+    ]
+  },
+  "positional_args": [
+    {
+      "name": "pattern",
+      "type": "string",
+      "variadic": false,
+      "required": false,
+      "omitted_with": [
+        "-e",
+        "-f",
+        "--files"
+      ]
+    },
+    {
+      "name": "path",
+      "type": "path",
+      "variadic": true,
+      "required": false
+    }
+  ],
+  "end_of_options": true,
+  "requires": [
+    "conditional-operands"
+  ]
+}

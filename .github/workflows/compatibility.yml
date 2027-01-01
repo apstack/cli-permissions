@@ -1,0 +1,110 @@
+name: Reader compatibility
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        reader: [development, minimum, legacy]
+        include:
+          - os: macos-latest
+            reader: development
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+          path: cli-permissions
+          persist-credentials: false
+
+      - name: Resolve CallPact reader
+        id: reader
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          READER: ${{ matrix.reader }}
+        run: |
+          ref=main
+          if [[ "$READER" == legacy ]]; then
+            ref=1118069cdeefe8f87d09191457a88233cd0561ef # rust/v0.20.0
+          elif [[ "$READER" == minimum ]]; then
+            ref=rust/v0.21.0
+            if [[ -z "$RELEASE_TAG" ]]; then
+              tag=$(git ls-remote --tags https://github.com/apstack/callpact.git "refs/tags/$ref")
+              if [[ -z "$tag" ]]; then
+                echo "::notice::Testing pre-release protocol with main until $ref is available"
+                ref=main
+              fi
+            fi
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: apstack/callpact
+          ref: ${{ steps.reader.outputs.ref }}
+          path: callpact
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
+        with:
+          toolchain: stable
+
+      - name: Build consumer
+        working-directory: callpact
+        run: cargo build --locked --all-features --bin callpact
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.reader == 'development'
+        with:
+          repository: apstack/callpact
+          ref: 1118069cdeefe8f87d09191457a88233cd0561ef # rust/v0.20.0
+          path: callpact-previous
+          persist-credentials: false
+
+      - name: Build previous reader for in-place upgrade
+        if: matrix.reader == 'development'
+        working-directory: callpact-previous
+        run: cargo build --locked --all-features --bin callpact
+
+      - name: Prepare and verify official aliases
+        working-directory: cli-permissions
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --max-time 60 \
+            https://github.com/aiperceivable/cli-permissions/releases/download/v0.2.0/cli-permissions-v0.2.0.tar.gz -o frozen.tar.gz
+          python3 tools/package-corpus.py --out dist
+          python3 tools/release-assets.py --legacy frozen.tar.gz
+          (cd dist && shasum -a 256 -c ./*.sha256)
+
+      - name: Verify refresh and failed-update recovery
+        working-directory: cli-permissions
+        env:
+          READER: ${{ matrix.reader }}
+        run: |
+          args=()
+          if [[ "$READER" == legacy ]]; then args+=(--legacy-reader); fi
+          if [[ "$READER" == development ]]; then args+=(--previous ../callpact-previous/target/debug/callpact); fi
+          python3 tools/check-consumer.py --consumer ../callpact/target/debug/callpact "${args[@]}"
+
+      - name: Run shared conformance cases from the archive
+        if: matrix.reader != 'legacy'
+        working-directory: cli-permissions
+        env:
+          READER: ${{ matrix.reader }}
+        run: |
+          target=check-protocol
+          if [[ "$READER" == minimum ]]; then target=check-protocol-minimum; fi
+          mkdir extracted
+          tar -xzf dist/cli-permissions-schema2.tar.gz -C extracted --strip-components=1
+          make -C ../callpact "$target" CORPUS="$PWD/extracted/overlays"

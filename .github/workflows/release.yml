@@ -11,14 +11,19 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to publish (for example v0.2.0)"
+        description: "Existing tag to publish (for example v1.0.0)"
         required: true
 
 permissions:
   contents: read
 
 jobs:
+  compatibility:
+    uses: ./.github/workflows/compatibility.yml
+    with:
+      tag: ${{ inputs.tag || github.ref }}
   release:
+    needs: compatibility
     name: Verify and publish
     runs-on: ubuntu-latest
     permissions:
@@ -32,28 +37,20 @@ jobs:
 
       - name: Resolve release identity
         id: identity
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          if [ -n "${{ inputs.tag }}" ]; then
-            tag="${{ inputs.tag }}"
-          else
-            tag="${GITHUB_REF_NAME}"
-          fi
+          tag="${REQUESTED_TAG:-$GITHUB_REF_NAME}"
           version=$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.+-]+)?$ ]]
+          [[ "$tag" == "v$version" && "$(git rev-parse "refs/tags/$tag^{commit}")" == "$(git rev-parse HEAD)" ]] || {
+            echo "::error::Expected an existing tag matching the checked out manifest and commit"
+            exit 1
+          }
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "Release ${tag}, manifest version ${version}"
-
-      - name: Tag matches the manifest version
-        run: |
-          set -euo pipefail
-          tag="${{ steps.identity.outputs.tag }}"
-          version="${{ steps.identity.outputs.version }}"
-          if [ "${tag}" != "v${version}" ]; then
-            echo "::error::Tag ${tag} does not match manifest.json version ${version}." \
-                 "The tag is derived from the manifest, never typed."
-            exit 1
-          fi
 
       - name: Version is greater than the previous release
         run: |
@@ -87,7 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --quiet origin main
-          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+          if ! git merge-base --is-ancestor HEAD origin/main; then
             echo "::error::The tagged commit is not on main; the tag points at content nobody reviewed."
             exit 1
           fi
@@ -114,11 +111,14 @@ jobs:
           version="${{ steps.identity.outputs.version }}"
           .venv/bin/python tools/package-corpus.py --check --asset-name "${asset}"
           .venv/bin/python tools/package-corpus.py --out dist --asset-name "${asset}"
-          # Stable name so a consumer can fetch the newest release without an
-          # API call: /releases/latest/download/<repo>.tar.gz
-          cp "dist/${asset}-v${version}.tar.gz" "dist/${asset}.tar.gz"
-          cd dist
-          shasum -a 256 "${asset}.tar.gz" > "${asset}.tar.gz.sha256"
+          if [[ "${GITHUB_REPOSITORY,,}" == aiperceivable/cli-permissions || "${GITHUB_REPOSITORY,,}" == apstack/cli-permissions ]]; then
+            curl --fail --silent --show-error --location --proto '=https' --max-time 60 \
+              "https://github.com/${GITHUB_REPOSITORY}/releases/download/v0.2.0/cli-permissions-v0.2.0.tar.gz" -o legacy.tar.gz
+            .venv/bin/python tools/release-assets.py --asset-name "${asset}" --legacy legacy.tar.gz
+          else
+            .venv/bin/python tools/release-assets.py --asset-name "${asset}"
+          fi
+          (cd dist && sha256sum --check ./*.sha256)
 
       - name: Compose release notes
         run: |
@@ -164,7 +164,4 @@ jobs:
             --verify-tag \
             --title "${asset} ${version}" \
             --notes-file NOTES.md \
-            "dist/${asset}-v${version}.tar.gz" \
-            "dist/${asset}-v${version}.tar.gz.sha256" \
-            "dist/${asset}.tar.gz" \
-            "dist/${asset}.tar.gz.sha256"
+            dist/*.tar.gz dist/*.tar.gz.sha256

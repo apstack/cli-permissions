@@ -42,11 +42,13 @@ run is your decision, and it depends on your environment, not on ours.
 **Enforcement.** Nothing here refuses anything. Deciding, gating and sandboxing
 belong to consumers.
 
-**Tools with rich, parseable `--help`.** Most modern Go / Rust / Python CLIs
+**Duplicating a rich, parseable `--help` inventory.** Most modern Go / Rust / Python CLIs
 describe themselves well enough that a scanner gets the answer right. Curating
 them by hand produces a second copy that drifts. The corpus covers what
 scanning structurally *cannot* do: bundled BSD usage lines, mutual exclusion
-(which no help format expresses machine-readably), and operand placement.
+(which no help format expresses machine-readably), and operand placement. A bounded permission for a modern CLI can also
+express route membership, external program selectors and argument-specific
+approval. Document what closes and verify every included spelling.
 
 **Interactive programs.** `vim`, `less`, `top` — an agent should not be invoking
 them in a non-TTY context, and describing their flags helps nobody.
@@ -63,16 +65,16 @@ the transcribed ones cost the corpus the only thing that distinguishes it.
 
 ---
 
-## Relationship to apexe
+## Relationship to CallPact
 
-[apexe](https://github.com/aiperceivable/apexe) is the first consumer and the
+[CallPact](https://github.com/apstack/callpact) is the first consumer and the
 source of the format, not the owner of these facts. It ships no built-in
 overlays and reads this corpus through managed Git installations or
 `overlay_dirs`.
 
-The dependency runs one way. This repository consumes apexe's schema and
-loading protocol; apexe does not depend on this repository to build, test or
-release.
+This repository owns the [protocol](PROTOCOL.md), wire schema and portable
+cases. CallPact implements the protocol. Its binary builds independently.
+Compatibility jobs exercise the two repositories together.
 
 ## Relationship to permission-policy projects
 

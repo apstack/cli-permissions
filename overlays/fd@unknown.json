@@ -1,0 +1,348 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "1.1",
+  "command": "fd",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--version"
+      ],
+      "expect": "success",
+      "output_contains": "fd 10."
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "fd 10.5.2",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "fd --version && fd --help",
+    "environment": "macOS 15.8.3 (24H241), arm64, fd SHA-256 548767854709ad6ffca49c1bc4dcaa0d1d396b979fc831d332fa4e7e019d58bf",
+    "notes": "Bounded search grammar. The reviewed list deliberately excludes other options. Built with cargo install fd-find --version 10.5.2 --locked. fd -HI -- a fixtures found fixtures/a. fd -l . fixtures produced an ls listing, documented as an exec-batch alias. fd -x /bin/echo {} \\; --search-path fixtures and its -X counterpart both ran echo. These arbitrary commands are refused. The base-directory flag is excluded because it rebases relative paths. Both orders of --ignore-case and --case-sensitive select different results on mixed-case fixtures. Treat them as mutually exclusive."
+  },
+  "short_flag_bundling": true,
+  "streaming_stdin_safe": false,
+  "cross_flag_ordering": false,
+  "flags": [
+    {
+      "short": "-H",
+      "long": "--hidden",
+      "type": "boolean"
+    },
+    {
+      "short": "-I",
+      "long": "--no-ignore",
+      "type": "boolean"
+    },
+    {
+      "long": "--no-ignore-vcs",
+      "type": "boolean"
+    },
+    {
+      "long": "--no-ignore-parent",
+      "type": "boolean"
+    },
+    {
+      "short": "-u",
+      "long": "--unrestricted",
+      "type": "boolean"
+    },
+    {
+      "short": "-s",
+      "long": "--case-sensitive",
+      "type": "boolean",
+      "conflicts_with": [
+        "-i"
+      ]
+    },
+    {
+      "short": "-i",
+      "long": "--ignore-case",
+      "type": "boolean",
+      "conflicts_with": [
+        "-s"
+      ]
+    },
+    {
+      "short": "-g",
+      "long": "--glob",
+      "type": "boolean",
+      "conflicts_with": [
+        "--regex",
+        "-F",
+        "--exact"
+      ]
+    },
+    {
+      "long": "--regex",
+      "type": "boolean",
+      "conflicts_with": [
+        "-g",
+        "-F",
+        "--exact"
+      ]
+    },
+    {
+      "short": "-F",
+      "long": "--fixed-strings",
+      "type": "boolean",
+      "conflicts_with": [
+        "-g",
+        "--regex",
+        "--exact"
+      ]
+    },
+    {
+      "long": "--exact",
+      "type": "boolean",
+      "conflicts_with": [
+        "-g",
+        "--regex",
+        "-F"
+      ]
+    },
+    {
+      "long": "--and",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true
+    },
+    {
+      "short": "-a",
+      "long": "--absolute-path",
+      "type": "boolean"
+    },
+    {
+      "short": "-l",
+      "long": "--list-details",
+      "type": "boolean",
+      "conflicts_with": [
+        "-x",
+        "-X",
+        "--format",
+        "-q",
+        "-0"
+      ]
+    },
+    {
+      "short": "-L",
+      "long": "--follow",
+      "type": "boolean"
+    },
+    {
+      "short": "-p",
+      "long": "--full-path",
+      "type": "boolean"
+    },
+    {
+      "short": "-0",
+      "long": "--print0",
+      "type": "boolean",
+      "conflicts_with": [
+        "-l"
+      ]
+    },
+    {
+      "short": "-d",
+      "long": "--max-depth",
+      "type": "integer",
+      "value_name": "number",
+      "conflicts_with": [
+        "--exact-depth"
+      ]
+    },
+    {
+      "long": "--min-depth",
+      "type": "integer",
+      "value_name": "number",
+      "conflicts_with": [
+        "--exact-depth"
+      ]
+    },
+    {
+      "long": "--exact-depth",
+      "type": "integer",
+      "value_name": "number",
+      "conflicts_with": [
+        "-d",
+        "--min-depth"
+      ]
+    },
+    {
+      "short": "-E",
+      "long": "--exclude",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true
+    },
+    {
+      "long": "--prune",
+      "type": "boolean"
+    },
+    {
+      "short": "-t",
+      "long": "--type",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true
+    },
+    {
+      "short": "-e",
+      "long": "--extension",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true
+    },
+    {
+      "short": "-S",
+      "long": "--size",
+      "type": "string",
+      "value_name": "value",
+      "repeatable": true
+    },
+    {
+      "long": "--changed-within",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "long": "--changed-before",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "long": "--format",
+      "type": "string",
+      "value_name": "value",
+      "conflicts_with": [
+        "-l",
+        "-x",
+        "-X",
+        "-q"
+      ]
+    },
+    {
+      "short": "-x",
+      "long": "--exec",
+      "type": "string",
+      "value_name": "value",
+      "risk": "executes",
+      "conflicts_with": [
+        "-l",
+        "-X",
+        "--format",
+        "-q"
+      ]
+    },
+    {
+      "short": "-X",
+      "long": "--exec-batch",
+      "type": "string",
+      "value_name": "value",
+      "risk": "executes",
+      "conflicts_with": [
+        "-l",
+        "-x",
+        "--format",
+        "-q"
+      ]
+    },
+    {
+      "long": "--ignore-file",
+      "type": "path",
+      "value_name": "path",
+      "repeatable": true
+    },
+    {
+      "short": "-c",
+      "long": "--color",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "short": "-j",
+      "long": "--threads",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "long": "--max-results",
+      "type": "integer",
+      "value_name": "number"
+    },
+    {
+      "short": "-q",
+      "long": "--quiet",
+      "type": "boolean",
+      "conflicts_with": [
+        "-l",
+        "-x",
+        "-X",
+        "--format"
+      ]
+    },
+    {
+      "long": "--show-errors",
+      "type": "boolean"
+    },
+    {
+      "long": "--search-path",
+      "type": "path",
+      "value_name": "path",
+      "repeatable": true
+    },
+    {
+      "long": "--one-file-system",
+      "type": "boolean"
+    },
+    {
+      "short": "-h",
+      "long": "--help",
+      "type": "boolean",
+      "conflicts_with": [
+        "-V"
+      ]
+    },
+    {
+      "short": "-V",
+      "long": "--version",
+      "type": "boolean",
+      "conflicts_with": [
+        "-h"
+      ]
+    }
+  ],
+  "annotations": {
+    "readonly": true,
+    "destructive": false,
+    "idempotent": false,
+    "requires_approval": true,
+    "open_world": false,
+    "approval_flags": [
+      "exec",
+      "exec_batch",
+      "list_details"
+    ]
+  },
+  "positional_args": [
+    {
+      "name": "pattern",
+      "type": "string",
+      "variadic": false,
+      "required": false
+    },
+    {
+      "name": "path",
+      "type": "path",
+      "variadic": true,
+      "required": false
+    }
+  ],
+  "end_of_options": true
+}

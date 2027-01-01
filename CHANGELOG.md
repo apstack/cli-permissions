@@ -11,6 +11,39 @@ the overlay format version.
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-01
+
+### Compatibility
+
+- Use CallPact 0.21.0 or later for the new rules. The official
+  `cli-permissions-schema2.tar.gz` alias carries the current archive.
+  `cli-permissions.tar.gz` retains the original v0.2.0 bytes for older readers.
+  Pin older Git installations to `v0.2.0` before refreshing.
+- Formalize overlay 2.0 with required capabilities, explicit routes, inherited
+  options, mandatory attached values and conditional operands. Keep manifest
+  format 1.0 and freeze the vocabulary of flat overlays 1.0 and 1.1.
+
+### Coverage
+
+- Add reviewed macOS subsets for Git, gh, Docker, kubectl, Cargo, npm, curl,
+  rg and fd. Matching entries close unlisted routes and options.
+- Review BSD and GNU grep and sed. Preserve whole-call approval for sed
+  scripts. Exclude obsolete `-u` from GNU grep after testing 3.12.
+
+### Permission and verification changes
+
+- Account for Git index writes, branch deletion and npm list network and log
+  effects. Preserve attached kubectl dry-run strategies.
+- Refuse mixed ripgrep pattern sources and opposing type filters when grouping
+  flags could change results. Allow compatible Git diff and rev-parse pairs,
+  grep line numbers with only-matching output and ripgrep line numbers with columns.
+- Reject global execution lists, invalid triggers and duplicate identities.
+  Combine tied host matches conservatively. Wildcard exports ask for scoped
+  approvals and writes unless a stricter denial applies.
+- Ship portable conformance vectors. Compare effective bindings and generated
+  ACLs across clean installs and upgrades. Require a test with a withdrawn
+  command and an edited sibling, independent of installed developer tools.
+
 ## [0.2.0] - 2026-11-16
 
 ### Fixed

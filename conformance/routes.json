@@ -1,0 +1,18 @@
+{
+  "overlay": {
+    "schema_version": "2.0", "requires": ["attached-values", "global-flags", "routes"],
+    "command": "history", "variant": "unknown", "mode": "authoritative",
+    "global_flags": [{"long": "--context", "type": "string"}],
+    "commands": [
+      {"path": ["log"], "flags": [{"long": "--format", "type": "string", "value_attached": true}],
+       "annotations": {"readonly": true, "requires_approval": false}}
+    ]
+  },
+  "cases": [
+    {"path": ["log"], "argv": ["--context", "repo", "log", "--format=%s"], "input": {"context": "repo", "format": "%s"}, "rendered": ["--context", "repo", "log", "--format=%s"], "write": false, "approval": false},
+    {"path": ["log"], "argv": ["log", "--format", "%s"], "reject": true},
+    {"path": ["log"], "argv": ["log", "--format"], "reject": true},
+    {"path": ["log"], "argv": ["log", "--context", "repo"], "reject": true},
+    {"path": ["remove"], "argv": ["remove"], "reject": true}
+  ]
+}

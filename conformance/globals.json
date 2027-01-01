@@ -1,0 +1,16 @@
+{
+  "overlay": {
+    "schema_version": "2.0", "requires": ["global-flags", "routes"],
+    "command": "sample", "variant": "unknown", "mode": "authoritative",
+    "global_flags": [{"long": "--json", "short": "-j", "type": "boolean", "conflicts_with": ["-q"]}],
+    "commands": [
+      {"path": ["list"], "flags": [{"long": "--quiet", "short": "-q", "type": "boolean", "conflicts_with": ["--json"]}],
+       "annotations": {"readonly": true, "approval_flags": ["json"], "writes_with": ["quiet"]}}
+    ]
+  },
+  "cases": [
+    {"path": ["list"], "argv": ["-j", "list"], "input": {"json": true}, "rendered": ["--json", "list"], "write": false, "approval": true},
+    {"path": ["list"], "argv": ["list", "--quiet"], "input": {"quiet": true}, "write": true, "approval": false},
+    {"path": ["list"], "argv": ["--json", "list", "-q"], "reject": true}
+  ]
+}

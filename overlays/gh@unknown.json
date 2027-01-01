@@ -1,0 +1,586 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "2.0",
+  "command": "gh",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--version"
+      ],
+      "expect": "success",
+      "output_contains": "gh version 2."
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "gh version 2.105.0 (2026-11-17)",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "gh --version; gh --help; gh pr list --help; gh pr view --help; gh issue list --help; gh issue view --help; gh pr checks --help; gh pr create --help; gh pr merge --help; gh repo view --help; gh run list --help; gh run view --help",
+    "environment": "macOS 15.8.3 (24H241), arm64, gh SHA-256 ca6c859f0ff8a048a24130985ab058d407717035c07a8ede88c83d1d3f886193",
+    "notes": "Closed permission subset. Only listed routes and spellings were reviewed. Read operations contact GitHub. gh pr create --help warns that even --dry-run may push Git changes. Exclude web and editor launchers. No network operation was run."
+  },
+  "short_flag_bundling": false,
+  "streaming_stdin_safe": false,
+  "cross_flag_ordering": false,
+  "commands": [
+    {
+      "path": [],
+      "flags": [
+        {
+          "long": "--version",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      }
+    },
+    {
+      "path": [
+        "pr",
+        "list"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-L",
+          "long": "--limit",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "short": "-s",
+          "long": "--state",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-S",
+          "long": "--search",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-l",
+          "long": "--label",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "short": "-a",
+          "long": "--assignee",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "pr",
+        "view"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-c",
+          "long": "--comments",
+          "type": "boolean"
+        },
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "number",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "issue",
+        "list"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-L",
+          "long": "--limit",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "short": "-s",
+          "long": "--state",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-S",
+          "long": "--search",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-l",
+          "long": "--label",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "short": "-a",
+          "long": "--assignee",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "issue",
+        "view"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-c",
+          "long": "--comments",
+          "type": "boolean"
+        },
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "number",
+          "type": "string",
+          "variadic": false,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "pr",
+        "checks"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--required",
+          "type": "boolean"
+        },
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "number",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "pr",
+        "create"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-B",
+          "long": "--base",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-H",
+          "long": "--head",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-t",
+          "long": "--title",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-b",
+          "long": "--body",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "-F"
+          ]
+        },
+        {
+          "short": "-F",
+          "long": "--body-file",
+          "type": "path",
+          "value_name": "path",
+          "conflicts_with": [
+            "-b"
+          ]
+        },
+        {
+          "short": "-d",
+          "long": "--draft",
+          "type": "boolean"
+        },
+        {
+          "long": "--dry-run",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "pr",
+        "merge"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-m",
+          "long": "--merge",
+          "type": "boolean",
+          "conflicts_with": [
+            "-r",
+            "-s"
+          ]
+        },
+        {
+          "short": "-r",
+          "long": "--rebase",
+          "type": "boolean",
+          "conflicts_with": [
+            "-m",
+            "-s"
+          ]
+        },
+        {
+          "short": "-s",
+          "long": "--squash",
+          "type": "boolean",
+          "conflicts_with": [
+            "-m",
+            "-r"
+          ]
+        },
+        {
+          "short": "-d",
+          "long": "--delete-branch",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "number",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "repo",
+        "view"
+      ],
+      "flags": [
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "repository",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "run",
+        "list"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-L",
+          "long": "--limit",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "short": "-w",
+          "long": "--workflow",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-b",
+          "long": "--branch",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-s",
+          "long": "--status",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "run",
+        "view"
+      ],
+      "flags": [
+        {
+          "short": "-R",
+          "long": "--repo",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--log",
+          "type": "boolean",
+          "conflicts_with": [
+            "--log-failed"
+          ]
+        },
+        {
+          "long": "--log-failed",
+          "type": "boolean",
+          "conflicts_with": [
+            "--log"
+          ]
+        },
+        {
+          "long": "--json",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--jq",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "run_id",
+          "type": "string",
+          "variadic": false,
+          "required": true
+        }
+      ]
+    }
+  ],
+  "requires": [
+    "routes"
+  ]
+}

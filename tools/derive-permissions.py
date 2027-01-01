@@ -17,12 +17,15 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import runpy
 import platform
 import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+
+check_contract = runpy.run_path(str(Path(__file__).with_name("overlay_protocol.py")))["check_contract"]
 
 # --- Match strength, strongest first. Section 2 of the consumer guide. -------
 STRENGTH_PROBE = 3
@@ -55,6 +58,7 @@ def host_platform() -> str:
 
 def load_overlays(directory: Path) -> tuple[list[dict], list[str]]:
     overlays, skipped = [], []
+    identities = set()
     for path in sorted(directory.iterdir()):
         if path.suffix in {".yaml", ".yml"}:
             skipped.append(f"{path.name} (YAML needs a parser this script avoids)")
@@ -69,9 +73,22 @@ def load_overlays(directory: Path) -> tuple[list[dict], list[str]]:
         if not isinstance(doc, dict):
             skipped.append(f"{path.name} (expected a JSON object)")
             continue
-        if doc.get("schema_version") not in ("1.0", "1.1"):
+        if doc.get("schema_version") not in ("1.0", "1.1", "2.0"):
             skipped.append(f"{path.name} (schema_version {doc.get('schema_version')!r})")
             continue
+        try:
+            check_contract(doc)
+        except (ValueError, TypeError, AttributeError) as error:
+            skipped.append(f"{path.name} ({error})")
+            continue
+        identity = (doc.get("command"), doc.get("variant"))
+        if not all(isinstance(name, str) and name for name in identity):
+            skipped.append(f"{path.name} (invalid identity)")
+            continue
+        if identity in identities:
+            skipped.append(f"{path.name} (duplicate identity {identity})")
+            continue
+        identities.add(identity)
         doc["_file"] = path.name
         overlays.append(doc)
     return overlays, skipped
@@ -141,7 +158,7 @@ def evaluate_match(overlay: dict, binary: str | None) -> int | None:
     return STRENGTH_UNCONDITIONAL
 
 
-def select(overlays: list[dict], command: str, binary: str | None) -> dict | None:
+def select(overlays: list[dict], command: str, binary: str | None) -> list[dict]:
     candidates = []
     for overlay in overlays:
         if overlay["command"] != command:
@@ -150,18 +167,9 @@ def select(overlays: list[dict], command: str, binary: str | None) -> dict | Non
         if strength is not None:
             candidates.append((strength, overlay))
     if not candidates:
-        return None
+        return []
     best = max(s for s, _ in candidates)
-    tied = [o for s, o in candidates if s == best]
-    if len(tied) > 1:
-        note_gap(
-            "tie-break",
-            f"{command}: {len(tied)} overlays tie at equal strength "
-            f"({', '.join(o['_file'] for o in tied)}). The guide says the more "
-            "local source wins, which assumes a consumer with layered sources; "
-            "a single-directory consumer has no such signal. Taking the last.",
-        )
-    return tied[-1]
+    return [o for strength, o in candidates if strength == best]
 
 
 # --- Deriving a rule --------------------------------------------------------
@@ -179,6 +187,22 @@ WRITES_TO_DISK = ("truncat", "rewritten", "created if it does not exist")
 
 
 def derive(overlay: dict) -> Verdict:
+    if "commands" in overlay:
+        # The exporter can only issue command-wide wildcards. A read-only
+        # subset cannot justify allowing unlisted routes through that wildcard.
+        routes = overlay["commands"]
+        tier = "ask"
+        if isinstance(routes, list):
+            for route in routes:
+                if not isinstance(route, dict):
+                    continue
+                annotations = route.get("annotations") or {}
+                if annotations.get("destructive") or annotations.get("open_world"):
+                    tier = "deny"
+                    break
+        return Verdict(overlay["command"], overlay["variant"], tier,
+                       ["command wildcard cannot express the declared route boundary"],
+                       provenance_line(overlay))
     ann = overlay.get("annotations") or {}
     reasons: list[str] = []
 
@@ -203,6 +227,9 @@ def derive(overlay: dict) -> Verdict:
     readonly = stated("readonly")
     open_world = stated("open_world")
     approval = stated("requires_approval")
+    scoped = [key for key in ("approval_flags", "writes_with") if ann.get(key)]
+    if scoped:
+        reasons.append("wildcard cannot express " + ", ".join(scoped))
 
     unknown = [f for f in ("destructive", "readonly", "open_world")
                if stated(f) is None]
@@ -235,7 +262,7 @@ def derive(overlay: dict) -> Verdict:
 
     if destructive is True or open_world is True:
         tier = "deny"
-    elif long_running or hidden or approval is True:
+    elif long_running or hidden or approval is True or scoped:
         tier = "ask"
     elif readonly is True and open_world is False:
         # Only a *stated* closed world earns a blanket allow. `readonly` alone
@@ -285,9 +312,19 @@ def provenance_line(overlay: dict) -> str:
 
 # --- Output -----------------------------------------------------------------
 
+def strictest(verdicts: list[Verdict]) -> list[Verdict]:
+    seen: dict[str, Verdict] = {}
+    order = {"deny": 0, "ask": 1, "allow": 2}
+    for v in verdicts:
+        prior = seen.get(v.command)
+        if prior is None or order[v.tier] < order[prior.tier]:
+            seen[v.command] = v
+    return list(seen.values())
+
+
 def emit_claude(verdicts: list[Verdict]) -> str:
     buckets: dict[str, list[str]] = {"allow": [], "ask": [], "deny": []}
-    for v in sorted(verdicts, key=lambda x: x.command):
+    for v in sorted(strictest(verdicts), key=lambda x: x.command):
         rule = f"Bash({v.command}:*)"
         if rule not in buckets[v.tier]:
             buckets[v.tier].append(rule)
@@ -302,14 +339,8 @@ def emit_agents(verdicts: list[Verdict]) -> str:
         "open_world and on -i — collapse to one rule. Emitting the stricter of "
         "the two, and recording the loss here.",
     )
-    seen: dict[str, Verdict] = {}
-    order = {"deny": 0, "ask": 1, "allow": 2}
-    for v in verdicts:
-        prior = seen.get(v.command)
-        if prior is None or order[v.tier] < order[prior.tier]:
-            seen[v.command] = v
     rules = [{"tool": "Bash", "pattern": f"{v.command}:*", "tier": v.tier}
-             for v in sorted(seen.values(), key=lambda x: x.command)]
+             for v in sorted(strictest(verdicts), key=lambda x: x.command)]
     return json.dumps({"defaultMode": "standard", "rules": rules}, indent=2)
 
 
@@ -331,6 +362,9 @@ def main() -> int:
     args = ap.parse_args()
 
     overlays, skipped = load_overlays(args.overlay_dir)
+    if skipped and args.format != "report":
+        print("Refusing incomplete policy export: " + ", ".join(skipped), file=sys.stderr)
+        return 1
     if not overlays:
         print(f"no overlays in {args.overlay_dir}", file=sys.stderr)
         return 1
@@ -342,12 +376,12 @@ def main() -> int:
         for command in sorted({o["command"] for o in overlays}):
             binary = shutil.which(command)
             chosen = select(overlays, command, binary)
-            if chosen is None:
+            if not chosen:
                 note_gap("selection",
                          f"{command}: no overlay matched this host "
                          f"(binary={'found' if binary else 'not on PATH'}).")
                 continue
-            verdicts.append(derive(chosen))
+            verdicts.extend(derive(o) for o in chosen)
 
     emit = {"claude": emit_claude, "agents": emit_agents, "report": emit_report}[args.format]
     print(emit(verdicts))

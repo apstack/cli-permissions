@@ -1,0 +1,12 @@
+{
+  "overlay": {
+    "schema_version": "1.1", "command": "inspect", "variant": "unknown", "mode": "authoritative",
+    "flags": [{"long": "--delete", "type": "boolean"}, {"long": "--remote", "type": "boolean"}],
+    "annotations": {"readonly": true, "requires_approval": true, "approval_flags": ["delete", "remote"], "writes_with": ["delete"]}
+  },
+  "cases": [
+    {"argv": [], "input": {}, "write": false, "approval": false},
+    {"argv": ["--remote"], "input": {"remote": true}, "write": false, "approval": true},
+    {"argv": ["--delete"], "input": {"delete": true}, "write": true, "approval": true}
+  ]
+}

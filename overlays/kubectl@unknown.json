@@ -1,0 +1,443 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "2.0",
+  "command": "kubectl",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--help"
+      ],
+      "expect": "success",
+      "output_contains": "kubectl controls the Kubernetes cluster manager."
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "Client Version: v1.36.1",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "kubectl version --client; kubectl --help; kubectl options; kubectl get --help; kubectl describe --help; kubectl logs --help; kubectl version --help; kubectl config current-context --help; kubectl config get-contexts --help; kubectl apply --help; kubectl delete --help; kubectl rollout status --help; kubectl top pods --help",
+    "environment": "macOS 15.8.3 (24H241), arm64, kubectl SHA-256 4d6300d9d79dc43959913f695b43e94544f543d977a3393094164fc3f2daf5f7",
+    "notes": "Closed permission subset. Only listed routes and spellings were reviewed. kubectl --version rejects the option, so match its help banner. Context and namespace precede the route. A kubeconfig can select remote clusters and authentication helpers. Checked apply and delete with --dry-run=client and --dry-run=server against a missing kubeconfig and file, without a cluster. Keep the strategy attached so it cannot become an operand. Bare dry-run is outside this subset."
+  },
+  "short_flag_bundling": false,
+  "streaming_stdin_safe": false,
+  "cross_flag_ordering": false,
+  "commands": [
+    {
+      "path": [
+        "get"
+      ],
+      "flags": [
+        {
+          "short": "-A",
+          "long": "--all-namespaces",
+          "type": "boolean"
+        },
+        {
+          "short": "-o",
+          "long": "--output",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-l",
+          "long": "--selector",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--field-selector",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--no-headers",
+          "type": "boolean"
+        },
+        {
+          "long": "--show-labels",
+          "type": "boolean"
+        },
+        {
+          "long": "--sort-by",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-w",
+          "long": "--watch",
+          "type": "boolean",
+          "long_running": true
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "resource",
+          "type": "string",
+          "variadic": true,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "describe"
+      ],
+      "flags": [
+        {
+          "short": "-A",
+          "long": "--all-namespaces",
+          "type": "boolean"
+        },
+        {
+          "short": "-l",
+          "long": "--selector",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "resource",
+          "type": "string",
+          "variadic": true,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "logs"
+      ],
+      "flags": [
+        {
+          "short": "-c",
+          "long": "--container",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "--all-containers"
+          ]
+        },
+        {
+          "short": "-f",
+          "long": "--follow",
+          "type": "boolean",
+          "long_running": true
+        },
+        {
+          "short": "-p",
+          "long": "--previous",
+          "type": "boolean"
+        },
+        {
+          "long": "--tail",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "long": "--since",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--timestamps",
+          "type": "boolean"
+        },
+        {
+          "long": "--all-containers",
+          "type": "boolean",
+          "conflicts_with": [
+            "-c"
+          ]
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "pod",
+          "type": "string",
+          "variadic": false,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "version"
+      ],
+      "flags": [
+        {
+          "long": "--client",
+          "type": "boolean"
+        },
+        {
+          "short": "-o",
+          "long": "--output",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "config",
+        "current-context"
+      ],
+      "flags": [],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "description": "Print the current kubeconfig context."
+    },
+    {
+      "path": [
+        "config",
+        "get-contexts"
+      ],
+      "flags": [
+        {
+          "short": "-o",
+          "long": "--output",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--no-headers",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      },
+      "positional_args": [
+        {
+          "name": "context_name",
+          "type": "string",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "apply"
+      ],
+      "flags": [
+        {
+          "short": "-f",
+          "long": "--filename",
+          "type": "path",
+          "value_name": "path",
+          "repeatable": true
+        },
+        {
+          "long": "--dry-run",
+          "type": "string",
+          "value_name": "value",
+          "value_attached": true
+        },
+        {
+          "long": "--server-side",
+          "type": "boolean"
+        },
+        {
+          "short": "-o",
+          "long": "--output",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      }
+    },
+    {
+      "path": [
+        "delete"
+      ],
+      "flags": [
+        {
+          "short": "-f",
+          "long": "--filename",
+          "type": "path",
+          "value_name": "path",
+          "repeatable": true
+        },
+        {
+          "long": "--dry-run",
+          "type": "string",
+          "value_name": "value",
+          "value_attached": true
+        },
+        {
+          "long": "--ignore-not-found",
+          "type": "boolean"
+        },
+        {
+          "short": "-l",
+          "long": "--selector",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "resource",
+          "type": "string",
+          "variadic": true,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "rollout",
+        "status"
+      ],
+      "flags": [
+        {
+          "long": "--timeout",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--revision",
+          "type": "integer",
+          "value_name": "number"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "resource",
+          "type": "string",
+          "variadic": false,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "top",
+        "pods"
+      ],
+      "flags": [
+        {
+          "short": "-A",
+          "long": "--all-namespaces",
+          "type": "boolean"
+        },
+        {
+          "short": "-l",
+          "long": "--selector",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--no-headers",
+          "type": "boolean"
+        },
+        {
+          "long": "--sort-by",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "pod",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    }
+  ],
+  "global_flags": [
+    {
+      "short": "-n",
+      "long": "--namespace",
+      "type": "string",
+      "value_name": "value"
+    },
+    {
+      "long": "--context",
+      "type": "string",
+      "value_name": "value"
+    }
+  ],
+  "requires": [
+    "attached-values",
+    "global-flags",
+    "routes"
+  ]
+}

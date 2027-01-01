@@ -115,8 +115,11 @@ cannot produce — bundled BSD usage lines, mutual exclusion, operand placement.
    sanity-check your extractor before believing a difference.
 6. Record `provenance` with a re-runnable `command` and a digest-pinned
    `environment`.
-7. Choose `authoritative` only if you closed the option set against the running
-   tool; otherwise `merge`.
+7. For a full inventory, choose `authoritative` only after closing the option
+   set against the running tool. A deliberately bounded permission may close
+   all unlisted options. Record that choice and verify every included spelling.
+   Use 2.0 for routed tools, declare every admitted path once and keep
+   annotations on each route. A partial inventory belongs in `merge`.
 8. Validate against the schema.
 9. Open a PR describing what you ran, not what you concluded.
 
@@ -154,6 +157,52 @@ combination is a patch, and accepting one more flag is a minor. Format versions
 are not release versions. Adding overlays or correcting flags never changes
 `schema_version`; it changes `version`.
 
+## Compatibility matrix
+
+Follow [PROTOCOL.md](PROTOCOL.md). Freeze 1.0 and 1.1 at the historical
+v0.2.0 vocabulary. Declare every 2.0 capability exactly once. Keep ordinary
+command data independent of consumer versions. New semantics need a named
+capability, tests for interpretation and rejection, and a consumer that
+supports the change before the corpus release. Bump the format for incompatible
+core changes. Keep manifest 1.0 unless the package structure changes.
+
+| Consumer | Candidate | Required result |
+|---|---|---|
+| Development reader | Current archive | Load every entry and execute every case |
+| Minimum 2.0 reader (CallPact 0.21.0) | Current archive | Block unsupported variants and execute all understood cases |
+| In-place upgrade from 0.20.x | Frozen then current archive | Compare binding inventory, native routes, generated ACL targets, local and external decisions and approval with a clean installation |
+| Current reader | Frozen v0.2.0 | Accept flat formats and historical approval semantics |
+| Legacy reader (0.20.x) | Frozen alias, then current archive | Accept the former, reject the latter and preserve the active snapshot |
+| Current reader | Unknown requirement or inert metadata | Block the affected variant only or ignore inert metadata respectively |
+
+The development job runs `check-consumer.py --previous` on Linux and macOS.
+The archive check covers every installed module and compares real dry runs
+where available. A mandatory synthetic upgrade also checks withdrawal of a
+whole command, preservation of an edited sibling, local-only writes and
+conditional approval even when the host has no matching developer tools.
+A failed refresh must preserve the snapshot, binding bytes and ACL bytes.
+
+Run `make -C ../callpact check-protocol CORPUS="$PWD/overlays"` against a
+candidate consumer before tagging. Use the same command with
+`check-protocol-minimum` on the minimum reader. Only a declared unknown
+capability permits isolation. Invalid known data fails both checks. Compare actual argv, path access mode,
+approval, route removals and preserved operator bindings. The original
+official alias is a frozen transition artifact without new coverage or fixes.
+Retain it through the 1.x line. Announce retirement before changing discovery.
+Git clients tracking HEAD must pin v0.2.0 if they cannot read the current format.
+
+The compatibility workflow runs on every push, pull request and release.
+Before the first reader tag exists, development checks use CallPact main.
+The release job always requires the real minimum tag and a successful run
+with the development and frozen readers. Repeat the archive check locally
+after building the consumer and packaging the versioned artifact in `dist/`.
+
+```bash
+python3 tools/release-assets.py --legacy /path/to/cli-permissions-v0.2.0.tar.gz
+python3 tools/check-consumer.py --consumer ../callpact/target/debug/callpact --previous /path/to/callpact-0.20.0
+python3 tools/check-consumer.py --consumer /path/to/callpact-0.20.0 --legacy-reader
+```
+
 ## Releasing
 
 Releases are tags, and tags are deliberate. Pushing to `main` validates the
@@ -169,10 +218,12 @@ corpus but publishes nothing.
    the changelog section, monotonic version order, a unique tag name and that
    the archive builds, then creates and pushes the tag.
 5. The release workflow re-verifies the same facts, builds the archive, and
-   attaches `<repo>-v<version>.tar.gz`, its `.sha256`, the stable alias
-   `<repo>.tar.gz` and its `.sha256`.
+   attaches `<repo>-v<version>.tar.gz` and checksums. Official releases also
+   attach `cli-permissions-schema2.tar.gz` for current clients and the original
+   v0.2.0 bytes as `cli-permissions.tar.gz`. The release script checks the pinned
+   SHA-256 before creating either alias. Never rebuild a legacy archive.
 
-The asset name is derived from the repository name by the workflow, because a
+For custom repositories the asset name follows the repository name. A
 consumer resolves `<repo>.tar.gz` from the repository URL. A fork therefore
 publishes under its own name without touching either repository. A fork that is
 a distinct corpus rather than a mirror should also change `name` in

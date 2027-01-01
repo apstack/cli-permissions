@@ -1,12 +1,40 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
-  "title": "apexe tool overlay",
+  "title": "CallPact tool overlay",
   "description": "A curated, reviewed description of one variant of one CLI command. Overlays exist because heuristic scanning cannot be authoritative for system built-ins: their --help is often a single bundled usage line, their man pages are prose, and neither states mutual exclusion or value types. An overlay is keyed by (command, variant, version_range).",
   "type": "object",
   "required": ["schema_version", "command", "variant"],
   "additionalProperties": false,
   "allOf": [
+    {
+      "if": { "properties": { "schema_version": { "enum": ["1.0", "1.1"] } } },
+      "then": {
+        "properties": {
+          "metadata": false, "requires": false,
+          "annotations": { "properties": { "write_policy": false } },
+          "flags": { "items": { "properties": { "value_attached": false } } },
+          "positional_args": { "items": { "properties": { "omitted_with": false } } }
+        }
+      }
+    },
+    {
+      "if": { "required": ["commands"] },
+      "then": {
+        "properties": {
+          "schema_version": { "const": "2.0" },
+          "flags": false, "positional_args": false, "annotations": false, "tail_tokens": false
+        }
+      },
+      "else": {
+        "properties": { "global_flags": false },
+        "anyOf": [
+          { "required": ["flags"], "properties": { "flags": { "minItems": 1 } } },
+          { "required": ["positional_args"], "properties": { "positional_args": { "minItems": 1 } } },
+          { "required": ["annotations"], "properties": { "annotations": { "minProperties": 1 } } }
+        ]
+      }
+    },
     {
       "description": "A \"verified\" claim must carry the record of how it was checked. Without provenance, a verified + authoritative overlay replaces the whole scan result with an assertion nobody can re-check.",
       "if": {
@@ -37,21 +65,43 @@
       "type": "string"
     },
     "schema_version": {
-      "description": "Overlay format version. Versions 1.0 and 1.1 are accepted; 1.1 adds explicit native-shim grammar capabilities.",
+      "description": "Overlay format version. 1.1 adds native capabilities. 2.0 also supports explicit routes and inherited options.",
       "type": "string",
-      "enum": ["1.0", "1.1"]
+      "enum": ["1.0", "1.1", "2.0"]
+    },
+    "requires": {
+      "description": "Publisher-checked set of required capabilities. Unsupported requirements disable the entire command variant.",
+      "type": "array", "uniqueItems": true,
+      "items": { "enum": ["attached-values", "conditional-operands", "global-flags", "independent-writes", "routes"] }
+    },
+    "metadata": {
+      "description": "Inert annotations for external tooling. Never consumed by execution or policy.",
+      "type": "object",
+      "propertyNames": { "pattern": "^x-.+" }
+    },
+    "global_flags": {
+      "description": "Inherited options precede subcommands. Embedded command lists must be root-local.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/flag", "properties": { "exec_list": { "const": false } } }
+    },
+    "commands": {
+      "description": "Only these routes are open. Consumers must also check path uniqueness across different entries.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/route" }
     },
     "short_flag_bundling": {
       "description": "Human assertion that short flags may be combined and a valued short flag may consume the remaining token. Absent means unverified, not true.",
       "type": "boolean"
     },
     "streaming_stdin_safe": {
-      "description": "Human assertion that inherited stdin is data rather than a program or configuration channel that bypasses argv governance. Never inferred by the scanner.",
+      "description": "Evidence that stdin carries data. Local native CallPact and PATH shims inherit stdin regardless of this assertion. Captured module calls use null stdin.",
       "type": "boolean",
       "default": false
     },
     "cross_flag_ordering": {
-      "description": "Whether accepted invocations depend on order across distinct flag properties. False asserts order independence within the declared mutual-exclusion constraints; absent means unverified. True or absent excludes native shims.",
+      "description": "Whether accepted invocations depend on order across distinct flag properties. False asserts order independence within the declared mutual-exclusion constraints; absent means unverified. True or absent excludes native reconstruction. Fully parsed tails replay the original argv.",
       "type": "boolean"
     },
     "command": {
@@ -68,7 +118,7 @@
       "$ref": "#/$defs/match"
     },
     "mode": {
-      "description": "Whether this overlay is a complete enumeration of the command's surface or a partial patch over it. `authoritative` asserts that the flags, positional args and subcommands listed here are the whole set, so a consumer holding its own weaker description of the command -- a scan, a completion spec, an older overlay -- should discard that and use this instead. `merge` asserts only the entries it lists, leaving everything else to whatever the consumer already had, so a gap degrades to the weaker source rather than erasing a real flag. Choose `authoritative` only when the option set was closed against the running tool (a getopt string, an enumerated long-option table), never when a document was merely transcribed. apexe, as one consumer, applies this against its heuristic scan result.",
+      "description": "Whether this overlay is a complete enumeration of the command's surface or a partial patch over it. `authoritative` asserts that the flags, positional args and subcommands listed here are the whole set, so a consumer holding its own weaker description of the command -- a scan, a completion spec, an older overlay -- should discard that and use this instead. `merge` asserts only the entries it lists, leaving everything else to whatever the consumer already had, so a gap degrades to the weaker source rather than erasing a real flag. An authoritative permission may deliberately close unreviewed options and routes. Document that boundary and check every included spelling against the running tool. apexe, as one consumer, applies this against its heuristic scan result.",
       "enum": ["authoritative", "merge"],
       "default": "merge"
     },
@@ -96,6 +146,28 @@
     },
     "positional_args": {
       "type": "array",
+      "if": { "contains": { "required": ["omitted_with"] } },
+      "then": {
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "required": ["omitted_with"],
+            "properties": {
+              "required": { "const": false }, "variadic": { "const": false },
+              "opaque_after": { "const": false }, "tail_parsed": { "const": false }
+            }
+          },
+          {
+            "required": ["type", "variadic"],
+            "properties": {
+              "type": { "const": "path" }, "variadic": { "const": true },
+              "opaque_after": { "const": false }, "tail_parsed": { "const": false },
+              "omitted_with": false
+            }
+          }
+        ]
+      },
       "items": { "$ref": "#/$defs/positionalArg" },
       "default": []
     },
@@ -121,6 +193,24 @@
     }
   },
   "$defs": {
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "description": "Subcommand words after the executable. An empty array declares its own invocation.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^\\S+$" }
+        },
+        "mode": { "enum": ["authoritative", "merge"] },
+        "description": { "type": "string" },
+        "flags": { "$ref": "#/properties/flags" },
+        "positional_args": { "$ref": "#/properties/positional_args" },
+        "tail_tokens": { "$ref": "#/properties/tail_tokens" },
+        "annotations": { "$ref": "#/$defs/annotations" }
+      }
+    },
     "variant": {
       "description": "bsd = a BSD userland (macOS, FreeBSD). gnu = the GNU project's build, whichever package ships it: coreutils, diffutils, tar, sed and bash are separate projects, so the package is recorded in provenance.package and pinned, when it matters, in match.probe.output_contains. apple = Apple's own port, whose banner names Apple rather than BSD (macOS sort reports \"2.3-Apple (197)\"). busybox = a BusyBox multi-call binary. unknown = the probe was inconclusive.",
       "enum": ["bsd", "gnu", "apple", "busybox", "unknown"]
@@ -251,6 +341,15 @@
       "type": "object",
       "additionalProperties": false,
       "anyOf": [{ "required": ["long"] }, { "required": ["short"] }],
+      "if": { "required": ["value_attached"], "properties": { "value_attached": { "const": true } } },
+      "then": {
+        "required": ["long"],
+        "properties": {
+          "short": false,
+          "type": { "not": { "const": "boolean" } },
+          "value_optional": { "const": false }
+        }
+      },
       "properties": {
         "long": {
           "description": "Long form including leading dashes, e.g. \"--all\".",
@@ -276,6 +375,11 @@
         },
         "required": { "type": "boolean", "default": false },
         "repeatable": { "type": "boolean", "default": false },
+        "value_attached": {
+          "description": "Format 2.0. This long option requires a value joined by '='. Reject bare and separated spellings.",
+          "type": "boolean",
+          "default": false
+        },
         "value_optional": {
           "description": "Whether the value may be omitted, as in git's `--exec-path[=<path>]`. Such a flag has two legal spellings and they mean different things — `git --exec-path` prints the path while `git --exec-path=<p>` sets it — so the generated contract admits both (`\"type\": [T, \"boolean\"]`), with `true` selecting the bare form.",
           "type": "boolean",
@@ -343,6 +447,13 @@
           "type": "boolean",
           "default": false
         },
+        "omitted_with": {
+          "description": "Format 2.0. Omit this optional leading scalar when any listed flag is present. Assign every operand to the following variadic paths. Structured callers must omit the scalar in that case.",
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^--?[^-]" }
+        },
         "tail_parsed": {
           "description": "This operand starts a trailing mini-language that is parsed rather than forwarded, as in `find path ... [expression]`. The complement of opaque_after, not a variant of it: the tail's flag-shaped tokens are resolved against the declared flags, so `-delete` reaches the approval gate and the path guard instead of being hidden inside an unvalidated tail. The boundary is the first token matching a declared trailing flag or a declared tail token; tokens before it are the leading operand's values. A token no flag explains refuses the call and names the token — `find . -exec rm {} \\;` is another program's argv and the honest ceiling. Valid only on the last, variadic operand, with every earlier operand marked before_flags. Reaches the emitted contract as the JSON Schema extension keyword \"x-apexe-tail-parsed\" on that property. Declaring both it and opaque_after is refused.",
           "type": "boolean",
@@ -353,7 +464,13 @@
     "annotations": {
       "type": "object",
       "additionalProperties": false,
+      "if": { "required": ["write_policy"] },
+      "then": {
+        "required": ["readonly"],
+        "properties": { "readonly": { "const": false }, "writes_with": { "maxItems": 0 } }
+      },
       "properties": {
+        "write_policy": { "const": "always", "description": "Apply write checks even when no approval flag is present." },
         "readonly": { "type": "boolean" },
         "destructive": { "type": "boolean" },
         "idempotent": { "type": "boolean" },
@@ -362,13 +479,13 @@
           "type": "array",
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true,
-          "description": "Schema property names whose presence puts the call to a human. The flag-scoped counterpart of requires_approval, for tools where a blanket mark is wrong in both directions: find reads the filesystem unless -delete or -exec is given, so gating every find makes it unusable while leaving it ungated runs arbitrary programs without asking. Every name must exist in the module's schema; apexe drops the whole list, and logs the unknown name, when one does not."
+          "description": "Schema property names whose presence puts the call to a human. The flag-scoped counterpart of requires_approval, for tools where a blanket mark is wrong in both directions: find reads the filesystem unless -delete or -exec is given, so gating every find makes it unusable while leaving it ungated runs arbitrary programs without asking. Every name must exist in the effective route schema. Reject invalid declarations before publishing."
         },
         "writes_with": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true,
-          "description": "Schema property names whose presence means the call may write, read by the path guard to choose the access mode per call. Empty inherits approval_flags, because the two answer one question -- which arguments are the dangerous ones -- and a second hand-maintained list is a second thing to drift."
+          "description": "Schema property names whose presence means the call may write, read by the path guard to choose the access mode per call. An empty list inherits approval_flags unless write_policy is always. computes_paths independently controls child eligibility."
         },
         "computes_paths": {
           "type": "boolean",

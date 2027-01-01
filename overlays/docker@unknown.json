@@ -1,0 +1,492 @@
+{
+  "$schema": "https://aiperceivable.github.io/cli-permissions/schemas/tool-overlay.schema.json",
+  "schema_version": "2.0",
+  "command": "docker",
+  "variant": "unknown",
+  "match": {
+    "platform": [
+      "macos"
+    ],
+    "probe": {
+      "args": [
+        "--version"
+      ],
+      "expect": "success",
+      "output_contains": "Docker version 29."
+    }
+  },
+  "mode": "authoritative",
+  "confidence": "verified",
+  "provenance": {
+    "platform": "macos",
+    "tool_version": "Docker version 29.9.3, build 5457199",
+    "source": "help",
+    "checked_on": "2027-01-01",
+    "command": "docker --version; docker --help; docker ps --help; docker container ls --help; docker images --help; docker image ls --help; docker logs --help; docker inspect --help; docker info --help; docker version --help; docker pull --help; docker stop --help; docker rm --help",
+    "environment": "macOS 15.8.3 (24H241), arm64, docker SHA-256 8be48df662c5ced38738e7e5dd7f82611a55565f165787cfecebbe416b321b50",
+    "notes": "Closed permission subset. Only listed routes and spellings were reviewed. The selected context may point to a remote daemon. docker logs --follow streams until interrupted. Pulling changes the image store, stopping and removing affect containers. Checked client help without requiring daemon access."
+  },
+  "short_flag_bundling": false,
+  "streaming_stdin_safe": false,
+  "cross_flag_ordering": false,
+  "commands": [
+    {
+      "path": [],
+      "flags": [
+        {
+          "short": "-v",
+          "long": "--version",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": true,
+        "requires_approval": false,
+        "open_world": false
+      }
+    },
+    {
+      "path": [
+        "ps"
+      ],
+      "flags": [
+        {
+          "short": "-a",
+          "long": "--all",
+          "type": "boolean"
+        },
+        {
+          "short": "-f",
+          "long": "--filter",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--format",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "--format"
+          ]
+        },
+        {
+          "long": "--no-trunc",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "container",
+        "ls"
+      ],
+      "flags": [
+        {
+          "short": "-a",
+          "long": "--all",
+          "type": "boolean"
+        },
+        {
+          "short": "-f",
+          "long": "--filter",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--format",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "--format"
+          ]
+        },
+        {
+          "long": "--no-trunc",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "images"
+      ],
+      "flags": [
+        {
+          "short": "-a",
+          "long": "--all",
+          "type": "boolean"
+        },
+        {
+          "short": "-f",
+          "long": "--filter",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--format",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "--format"
+          ]
+        },
+        {
+          "long": "--no-trunc",
+          "type": "boolean"
+        },
+        {
+          "long": "--digests",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "repository",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "image",
+        "ls"
+      ],
+      "flags": [
+        {
+          "short": "-a",
+          "long": "--all",
+          "type": "boolean"
+        },
+        {
+          "short": "-f",
+          "long": "--filter",
+          "type": "string",
+          "value_name": "value",
+          "repeatable": true
+        },
+        {
+          "long": "--format",
+          "type": "string",
+          "value_name": "value",
+          "conflicts_with": [
+            "-q"
+          ]
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean",
+          "conflicts_with": [
+            "--format"
+          ]
+        },
+        {
+          "long": "--no-trunc",
+          "type": "boolean"
+        },
+        {
+          "long": "--digests",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "repository",
+          "type": "string",
+          "variadic": false,
+          "required": false
+        }
+      ]
+    },
+    {
+      "path": [
+        "logs"
+      ],
+      "flags": [
+        {
+          "short": "-f",
+          "long": "--follow",
+          "type": "boolean",
+          "long_running": true
+        },
+        {
+          "short": "-n",
+          "long": "--tail",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-t",
+          "long": "--timestamps",
+          "type": "boolean"
+        },
+        {
+          "long": "--since",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "long": "--until",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "container",
+          "type": "string",
+          "variadic": false,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "inspect"
+      ],
+      "flags": [
+        {
+          "short": "-f",
+          "long": "--format",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-s",
+          "long": "--size",
+          "type": "boolean"
+        },
+        {
+          "long": "--type",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      },
+      "positional_args": [
+        {
+          "name": "name",
+          "type": "string",
+          "variadic": true,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "info"
+      ],
+      "flags": [
+        {
+          "short": "-f",
+          "long": "--format",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "version"
+      ],
+      "flags": [
+        {
+          "short": "-f",
+          "long": "--format",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": true,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true
+      }
+    },
+    {
+      "path": [
+        "pull"
+      ],
+      "flags": [
+        {
+          "long": "--platform",
+          "type": "string",
+          "value_name": "value"
+        },
+        {
+          "short": "-q",
+          "long": "--quiet",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": false,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "image",
+          "type": "string",
+          "variadic": false,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "stop"
+      ],
+      "flags": [
+        {
+          "short": "-t",
+          "long": "--timeout",
+          "type": "integer",
+          "value_name": "number"
+        },
+        {
+          "short": "-s",
+          "long": "--signal",
+          "type": "string",
+          "value_name": "value"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "container",
+          "type": "string",
+          "variadic": true,
+          "required": true
+        }
+      ]
+    },
+    {
+      "path": [
+        "rm"
+      ],
+      "flags": [
+        {
+          "short": "-f",
+          "long": "--force",
+          "type": "boolean"
+        },
+        {
+          "short": "-v",
+          "long": "--volumes",
+          "type": "boolean"
+        }
+      ],
+      "annotations": {
+        "readonly": false,
+        "destructive": true,
+        "idempotent": false,
+        "requires_approval": true,
+        "open_world": true,
+        "computes_paths": true
+      },
+      "positional_args": [
+        {
+          "name": "container",
+          "type": "string",
+          "variadic": true,
+          "required": true
+        }
+      ]
+    }
+  ],
+  "requires": [
+    "routes"
+  ]
+}
