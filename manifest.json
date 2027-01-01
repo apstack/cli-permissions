@@ -4,6 +4,6 @@
   "description": "Reviewed CLI command-variant facts for agent permission rules and governed execution.",
   "version": "1.0.0",
   "overlay_directory": "overlays",
-  "homepage": "https://github.com/aiperceivable/cli-permissions",
+  "homepage": "https://github.com/apstack/cli-permissions",
   "license": "Apache-2.0"
 }

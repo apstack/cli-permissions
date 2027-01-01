@@ -3,15 +3,16 @@
 The corpus. One JSON file per `(command, variant)`, named
 `<command>@<variant>.json`.
 
-**This is the only copy.** apexe carries no overlays of its own — it reads this
-directory like any other consumer, through `overlay_dirs`, `~/.apexe/overlays/`,
-or one of the packaged locations it searches. Contributions and corrections
-belong here; see [CONTRIBUTING.md](../CONTRIBUTING.md).
+CallPact loads these files from installed corpora, configured `overlay_dirs`
+and personal overrides in `~/.callpact/overlays/`. See the
+[protocol](../PROTOCOL.md) for the overlay 2.0 contract and the
+[contributor guide](https://github.com/apstack/cli-permissions/blob/main/CONTRIBUTING.md)
+for the verification procedure.
 
 ## What a consumer loses without this
 
-Measured rather than assumed. Scanning `tail` with apexe, with and without the
-corpus present:
+An earlier measurement with the predecessor CLI (`apexe`) compared scans
+of `tail` with and without the corpus.
 
 | | with the corpus | without |
 |---|---|---|
@@ -35,5 +36,5 @@ Each carries the command's flags, mutual exclusions, operand placement, the five
 behavioural annotations, and a `provenance` block whose `command` can be re-run
 verbatim. The format is defined by
 [`tool-overlay.schema.json`](../schemas/tool-overlay.schema.json);
-[the consumer guide](https://github.com/aiperceivable/apexe/blob/main/docs/overlay-consumers.md)
-is how to read one without apexe.
+[the consumer guide](https://github.com/apstack/callpact/blob/main/docs/overlay-consumers.md)
+explains how to read one without CallPact.

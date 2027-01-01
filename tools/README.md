@@ -2,16 +2,11 @@
 
 ## `derive-permissions.py`
 
-A **reference consumer**: it turns an overlay corpus into agent permission
-rules. Its job is not to be the tool you use — it is to demonstrate, rather than
-assert, that the corpus is usable without apexe.
-
-So it is deliberately handicapped. It is written in a different language from
-apexe, shares no code with it, has no third-party dependencies, and was written
-against [`tool-overlay.schema.json`](../schemas/tool-overlay.schema.json)
-and [the consumer guide](https://github.com/aiperceivable/apexe/blob/main/docs/overlay-consumers.md)
-alone. If it needs something those two do not explain, the spec has a gap, and
-the script says so on stderr instead of guessing quietly.
+This Python reference consumer turns overlays into agent permission rules
+using the standard library. It works independently of CallPact. See the
+[protocol](../PROTOCOL.md), [schema](../schemas/tool-overlay.schema.json)
+and [consumer guide](https://github.com/apstack/callpact/blob/main/docs/overlay-consumers.md).
+The report identifies skipped files and policy choices on stderr.
 
 ```bash
 python3 tools/derive-permissions.py <overlay-dir> --format report
@@ -40,17 +35,13 @@ tells them apart, and only the GNU variant is `open_world` — its `s///e` runs
 the replacement as a shell command, which BSD sed rejects outright. A consumer
 that matched on platform alone would have got that backwards.
 
-### What it found
+### Checking all variants
 
-Writing it is what turned "the format should be independently consumable" into
-a checked claim, and it produced two results worth keeping.
-
-It works: 22 commands derived on this host with no reference to apexe's source.
-
-And the spec has gaps — chiefly that **no derivation rule exists from
-annotations to a permission tier**, so two consumers reading this corpus can
-reach different policies. They are now written down in
-[§8 of the consumer guide](https://github.com/aiperceivable/apexe/blob/main/docs/overlay-consumers.md).
+For version 1.0.0, `--format agents --all-variants` combines 54 entries
+into 31 command rules. The exporter uses the strictest verdict for matching
+variants, including ties in host selection. See the
+[consumer guide](https://github.com/apstack/callpact/blob/main/docs/overlay-consumers.md)
+for the distinction between annotations and consumer policy.
 
 ### One confirmed limitation of `.agents/permissions.json`
 

@@ -5,7 +5,7 @@ check?"** Everything below follows from that.
 
 ## Before you write anything
 
-Read the [authoring and verification procedure](https://github.com/aiperceivable/apexe/blob/main/docs/overlays.md).
+Read the [authoring and verification procedure](https://github.com/apstack/callpact/blob/main/docs/overlays.md).
 It is the normative document and it is long for a reason: it is written from the
 mistakes this corpus has actually made, including three occasions where a
 checker produced a **false accusation** and the overlay under suspicion turned
@@ -134,8 +134,8 @@ common way to publish something a consumer cannot verify.
 | manifest format `schema_version` | `manifest.json` | how the manifest may be parsed | only when a consumer must change |
 | overlay format `schema_version` | each overlay file | how that overlay may be parsed | only when overlay parsing changes |
 
-The release `version` is bare SemVer (`0.2.0`); the Git tag is the same number
-with a `v` prefix (`v0.2.0`). Both must describe the same bytes, so the tag is
+The release `version` is bare SemVer (`1.0.0`); the Git tag is the same number
+with a `v` prefix (`v1.0.0`). Both must describe the same bytes, so the tag is
 derived from the manifest rather than typed: `tools/tag-release.sh` does that
 and refuses the release when they disagree.
 
