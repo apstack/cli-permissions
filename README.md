@@ -76,6 +76,13 @@ to `--ref v0.2.0` until you upgrade those readers.
 Initialization reads `manifest.json` and records the archive digest or Git
 commit. Pin a branch, tag or commit with `--ref`, and
 refresh the same reference with `callpact init --refresh`.
+On Linux, CallPact 0.20.0 and 0.21.0 can treat a repeated absolute archive
+path as a second installation. When refreshing a local archive, use the
+recorded `file://` URI from `callpact corpus list --format json`. For example,
+`callpact init --offline --overlays file:///tmp/rules.tar.gz --refresh` updates
+an archive installed from `/tmp/rules.tar.gz`. The default HTTPS release
+source does not require this step.
+
 For local overlay development, read the current working directory directly:
 
 ```bash

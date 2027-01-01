@@ -22,6 +22,9 @@ the overlay format version.
 - Formalize overlay 2.0 with required capabilities, explicit routes, inherited
   options, mandatory attached values and conditional operands. Keep manifest
   format 1.0 and freeze the vocabulary of flat overlays 1.0 and 1.1.
+- For local archive refresh on Linux, pass the recorded `file://` URI to
+  `--overlays`. A repeated absolute path can report an existing installation
+  in CallPact 0.20.0 and 0.21.0. The default HTTPS source is unaffected.
 
 ### Coverage
 

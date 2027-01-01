@@ -24,6 +24,15 @@ def environment(home: Path) -> dict[str, str]:
     return {"HOME": str(home), "PATH": f"{home}/bin:/usr/bin:/bin", "LANG": "C"}
 
 
+def refresh_args(report: dict, source: Path) -> tuple[str, ...]:
+    """Replay the recorded archive URI after installing from a local path."""
+    corpus, = report["corpora"]
+    uri = source.resolve(strict=True).as_uri()
+    if corpus["repository"] != uri:
+        raise RuntimeError(f"Unexpected installed archive source: {corpus['repository']}")
+    return "init", "--offline", "--overlays", uri, "--refresh"
+
+
 def fixture_archive(source: Path, legacy: bool) -> None:
     """A fixed upgrade with a removed command and siblings of different risk."""
     def route(path, **overrides):
@@ -96,10 +105,11 @@ def check_fixture(home: Path, binary: Path, reader: Path, run) -> None:
     old = run(*args, reader=reader, work=home)
     if set(old["written"]) != {"cli.cpreview", "cli.cpwithdraw"}:
         raise RuntimeError(f"Missing legacy fixture: {old}")
+    refresh = refresh_args(old, source)
     fixture_archive(source, False)
     expected = {"cli.cpreview", "cli.cpreview.remote", "cli.cpreview.approve", "cli.cpreview.write"}
     for edited in (False, True):
-        report = run(*args, "--refresh", work=home)
+        report = run(*refresh, work=home)
         verify_inventory(report, expected, expected, set() if edited else {"cli.cpwithdraw"},
                          {"cli.cpreview.remote"} if edited else set())
         if "- cli.cpwithdraw" in generated_targets(report):
@@ -200,13 +210,14 @@ def check(home: Path, binary: Path, legacy: Path, current: Path, legacy_reader: 
 
     source.write_bytes(legacy.read_bytes())
     report = run(*init, reader=previous_reader or binary)
+    refresh = refresh_args(report, source)
     original = set(report["written"])
     previous = verify(report, "0.2.0")
     source.write_bytes(current.read_bytes())
     if legacy_reader:
         reason = "outside the supported range"
     else:
-        report = run(*init, "--refresh")
+        report = run(*refresh)
         version = json.loads((ROOT / "manifest.json").read_text())["version"]
         if previous == verify(report, version):
             raise RuntimeError("Refresh kept the frozen snapshot")
@@ -233,7 +244,7 @@ def check(home: Path, binary: Path, legacy: Path, current: Path, legacy_reader: 
     before = bindings(directory)
     policy = Path(report["acl"]).read_bytes()
     installed = run("corpus", "list")
-    run(*init, "--refresh", failure=reason)
+    run(*refresh, failure=reason)
     if (installed != run("corpus", "list") or before != bindings(directory)
             or policy != Path(report["acl"]).read_bytes()):
         raise RuntimeError("Failed refresh replaced working data")

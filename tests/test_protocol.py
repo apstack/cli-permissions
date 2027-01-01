@@ -15,6 +15,20 @@ check = PROTOCOL["check_contract"]
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_refresh_reuses_the_installed_archive_uri(self):
+        refresh = runpy.run_path(str(ROOT / "tools/check-consumer.py"))["refresh_args"]
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "sample file.tar.gz"
+            source.touch()
+            uri = source.resolve().as_uri()
+            report = {"corpora": [{"repository": uri}]}
+            self.assertEqual(refresh(report, source),
+                             ("init", "--offline", "--overlays", uri, "--refresh"))
+            report["corpora"][0]["repository"] = uri + "/"
+            with self.assertRaises(RuntimeError):
+                refresh(report, source)
+
+
     def test_reader_failure_reports_the_tool_and_reason(self):
         checked = runpy.run_path(str(ROOT / "tools/check-consumer.py"))["checked_report"]
         failure = dict(command="fixture", status="failed", detail="invalid declaration")
