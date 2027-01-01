@@ -15,6 +15,18 @@ check = PROTOCOL["check_contract"]
 
 
 class ProtocolTests(unittest.TestCase):
+    def test_reader_failure_reports_the_tool_and_reason(self):
+        checked = runpy.run_path(str(ROOT / "tools/check-consumer.py"))["checked_report"]
+        failure = dict(command="fixture", status="failed", detail="invalid declaration")
+        result = subprocess.CompletedProcess(["reader", "init"], 1, json.dumps({"tools": [failure]}),
+                                             "scan failed")
+        with self.assertRaisesRegex(RuntimeError, "scan failed.*fixture.*invalid declaration"):
+            checked(result)
+        result.stdout = ""
+        with self.assertRaisesRegex(RuntimeError, "scan failed"):
+            checked(result)
+
+
     def test_upgrade_gate_rejects_binding_or_report_drift(self):
         verify = runpy.run_path(str(ROOT / "tools/check-consumer.py"))["verify_inventory"]
         with tempfile.TemporaryDirectory() as tmp:

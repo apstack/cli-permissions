@@ -161,6 +161,18 @@ def decisions(binary: Path, home: Path, written: list[str]) -> dict:
     return result
 
 
+def checked_report(result: subprocess.CompletedProcess) -> dict:
+    if result.returncode:
+        try:
+            report = json.loads(result.stdout)
+        except json.JSONDecodeError:
+            report = {}
+        failures = [tool for tool in report.get("tools", []) if tool["status"] == "failed"]
+        raise RuntimeError(f"{result.args[1]} exited {result.returncode}: {result.stderr.strip()} "
+                           f"failed tools={failures}, warnings={report.get('warnings', [])}")
+    return json.loads(result.stdout)
+
+
 def check(home: Path, binary: Path, legacy: Path, current: Path, legacy_reader: bool,
           previous_reader: Path | None = None) -> None:
     def run(*args: str, failure: str | None = None, reader=binary, work=home):
@@ -173,8 +185,7 @@ def check(home: Path, binary: Path, legacy: Path, current: Path, legacy_reader: 
             if not result.returncode or failure not in result.stderr:
                 raise RuntimeError(f"Expected refusal containing {failure!r}: {result}")
             return None
-        result.check_returncode()
-        return json.loads(result.stdout)
+        return checked_report(result)
 
     source = home / "snapshot.tar.gz"
     init = ("init", "--offline", "--overlays", str(source))
